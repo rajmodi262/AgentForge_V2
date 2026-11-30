@@ -146,6 +146,21 @@ def audit_sample(db, n: int = 40, seed: int = 7, name: str = "PHANTOM_AUDIT_SAMP
     return path
 
 
+def human_section() -> list:
+    """Two people's blind regrade (app/phantom/human_audit.py), once it exists."""
+    import json
+    f = ROOT / "phantom_human_audit.json"
+    res = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    if not res:
+        return ["**Human regrade: not done yet.** Blind sheets for two graders are in `audit/human/`.", ""]
+    rows = ["**Human regrade (two people, blind).**", "", "| Sample | Graded | Agree on verdict | Precision | Kappa per label | AI matched people |", "|---|---|---|---|---|---|"]
+    for name, r in res.items():
+        k = ", ".join(f"{c.split(' ')[0]} {v['kappa']}" for c, v in r["labels"].items())
+        prec = f"{r['correct_where_agreed']}/{r['both_agree_on_verdict']} ({round(100 * r['precision'], 1)}%)" if r["precision"] is not None else "—"
+        rows.append(f"| `{name}` | {r['graded_by_both']}/{r['items']} | {r['both_agree_on_verdict']} | **{prec}** | {k} | {r.get('ai_first_pass_matches_people', '—')} |")
+    return rows + [""]
+
+
 def audit_section() -> list:
     import json
     f = ROOT / "phantom_audit_results.json"
@@ -155,6 +170,7 @@ def audit_section() -> list:
             "and is the quote about this project?", ""]
     if not f.exists():
         return head + ["_Not audited yet._"]
+    head += human_section()
     a = json.loads(f.read_text(encoding="utf-8"))
     r1, r2 = a["round1_before_fixes"], a["round2_fresh_after_fixes"]
     pct = lambda r: f"{round(100 * r['correct'] / r['n'], 1)}%"  # noqa: E731
@@ -170,7 +186,7 @@ def audit_section() -> list:
         "(\"seeks a loan\", \"will acquire land\", \"secured 264 acres\", \"solar deal with TNB\") were then fixed and "
         "turned into regression tests. Most remaining errors are *conservative* — the system under-states a project's "
         "stage more often than it over-states it, the safe direction for a sales tool.", "",
-        "Labels are a first pass by an AI assistant and should be confirmed by the team: "
+        "The round 1 and 2 labels are a first pass by an AI assistant: "
         "`PHANTOM_AUDIT_SAMPLE_round1.csv`, `PHANTOM_AUDIT_SAMPLE_round2.csv`. "
         "The weakness still visible: a real quote about a *different* project in the same article (1–2 per 40)."]
 
@@ -297,7 +313,7 @@ def main():
         "That needs a few hundred independent outcomes and stronger pre-construction evidence (filings).",
         "- **Precision of the power facts.** §7 reports coverage; `PHANTOM_POWER_AUDIT_SAMPLE.csv` is a random sample with empty label columns for people to grade. "
         "No precision figure is claimed until they have.",
-        "- **Human labels for §3.** The evidence audit is still a first pass by an AI assistant and should be relabelled by two people independently.",
+        "- **Human labels for §3.** The evidence audit is still a first pass by an AI assistant. Blind sheets and a scorer for two people are ready in `audit/human/`.",
         "- **Recall on small projects.** The reference list in §5 comes from published lists, which favour large operators; an analyst's full list for one region would measure the long tail.",
     ]
     out = ROOT / "PHANTOM_EVAL.md"

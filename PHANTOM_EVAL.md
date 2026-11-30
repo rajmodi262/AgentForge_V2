@@ -42,6 +42,8 @@ What the verifier can NOT catch: a quote that is real and fits its layer but is 
 
 The verifier proves a quote *exists* and *fits its stage*; it cannot prove the stage label is the best one or that the quote is about *this* project. So random verified evidence items were reviewed by hand: is the stage right, and is the quote about this project?
 
+**Human regrade: not done yet.** Blind sheets for two graders are in `audit/human/`.
+
 | | Round 1 (before fixes) | Round 2 (fresh sample, after fixes) |
 |---|---|---|
 | Fully correct | 25/40 (62.5%) | **31/40 (77.5%)** |
@@ -51,7 +53,7 @@ The verifier proves a quote *exists* and *fits its stage*; it cannot prove the s
 
 Round 1 drove four rule fixes (network "interconnected" ≠ power; future tense never proves LIVE; upgrade an under-labelled event when its own quote states a higher stage; "TM Nxera" = Telekom Malaysia). Round 2 is a **fresh sample** that excluded every round-1 item, so its number is not inflated by tuning. Its findings ("seeks a loan", "will acquire land", "secured 264 acres", "solar deal with TNB") were then fixed and turned into regression tests. Most remaining errors are *conservative* — the system under-states a project's stage more often than it over-states it, the safe direction for a sales tool.
 
-Labels are a first pass by an AI assistant and should be confirmed by the team: `PHANTOM_AUDIT_SAMPLE_round1.csv`, `PHANTOM_AUDIT_SAMPLE_round2.csv`. The weakness still visible: a real quote about a *different* project in the same article (1–2 per 40).
+The round 1 and 2 labels are a first pass by an AI assistant: `PHANTOM_AUDIT_SAMPLE_round1.csv`, `PHANTOM_AUDIT_SAMPLE_round2.csv`. The weakness still visible: a real quote about a *different* project in the same article (1–2 per 40).
 
 ## 4. Coverage-agent ablation — what the agentic loop adds
 
@@ -212,5 +214,5 @@ Secured (operating, or a verified supply agreement): **10,156 MW of 78,186 MW (1
 
 - **Whether the score can pick winners early.** §6 validates it as a filter and shows it cannot yet separate pre-construction projects better than the base rate. That needs a few hundred independent outcomes and stronger pre-construction evidence (filings).
 - **Precision of the power facts.** §7 reports coverage; `PHANTOM_POWER_AUDIT_SAMPLE.csv` is a random sample with empty label columns for people to grade. No precision figure is claimed until they have.
-- **Human labels for §3.** The evidence audit is still a first pass by an AI assistant and should be relabelled by two people independently.
+- **Human labels for §3.** The evidence audit is still a first pass by an AI assistant. Blind sheets and a scorer for two people are ready in `audit/human/`.
 - **Recall on small projects.** The reference list in §5 comes from published lists, which favour large operators; an analyst's full list for one region would measure the long tail.
