@@ -1,5 +1,5 @@
 /**
- * AgentForge AI — Error Boundary
+ * Phantom Hunter — Error Boundary
  *
  * Catches React rendering errors and shows a styled fallback
  * instead of a white screen crash.

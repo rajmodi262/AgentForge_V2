@@ -2,7 +2,6 @@
 
 Auto-logs all mutating API calls (POST, PUT, DELETE) with user context."""
 
-import uuid
 import logging
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request

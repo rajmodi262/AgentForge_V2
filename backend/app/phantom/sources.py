@@ -32,7 +32,7 @@ import httpx
 
 logger = logging.getLogger(__name__)
 
-USER_AGENT = "PhantomHunter/0.1 (research prototype; +https://github.com/rajmodi262/agentforge)"
+USER_AGENT = "PhantomHunter/0.1 (research prototype; +https://github.com/rajmodi262/phantom-hunter)"
 HEADERS = {"User-Agent": USER_AGENT, "Accept-Language": "en"}
 
 # ── Regions: where to hunt, and which feed locale to ask for ──

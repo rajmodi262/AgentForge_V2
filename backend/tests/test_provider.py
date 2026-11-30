@@ -1,4 +1,4 @@
-"""Tests for AI-service resilience: Gemini key rotation + mode honesty."""
+"""Tests for AI-service resilience: Gemini key rotation, and no made-up output in mock mode."""
 
 import pytest
 from app.services.claude_service import ClaudeService, get_claude_service
@@ -55,10 +55,9 @@ async def test_non_rate_limit_error_propagates():
         await svc._gemini_generate(None, "s", "u", 50)
 
 
-async def test_verify_short_circuits_in_mock_mode():
-    # The shared singleton runs in MOCK_MODE=true under tests
+async def test_mock_mode_refuses_instead_of_inventing_output():
+    # The shared singleton runs in MOCK_MODE=true under tests; made-up text must never come back
     svc = get_claude_service()
     assert svc.mock_mode is True
-    info = await svc.verify_provider()
-    assert info["mode"] == "mock"
-    assert svc.mode_info()["mode"] == "mock"
+    with pytest.raises(RuntimeError, match="No AI provider"):
+        await svc.generate("s", "u", agent_name="Extractor")

@@ -1,4 +1,4 @@
-"""AgentForge AI — WebSocket Manager (A+ Edition)
+"""Phantom Hunter — WebSocket Manager
 
 Manages WebSocket connections with event history for catch-up on reconnect,
 connection health monitoring, and graceful cleanup.
@@ -7,9 +7,8 @@ connection health monitoring, and graceful cleanup.
 import json
 import time
 import logging
-import asyncio
 from collections import deque
-from typing import Dict, List, Optional
+from typing import Dict, List
 from fastapi import WebSocket
 
 logger = logging.getLogger(__name__)
@@ -93,134 +92,6 @@ class WebSocketManager:
             if dead in self.active_connections.get(workflow_id, []):
                 self.active_connections[workflow_id].remove(dead)
 
-    def cleanup_workflow(self, workflow_id: str):
-        """Clean up event history for a completed workflow (after a delay)."""
-        # Keep history for 10 minutes after completion for late reconnects
-        async def _delayed_cleanup():
-            await asyncio.sleep(600)  # 10 minutes
-            if workflow_id in self.event_history:
-                del self.event_history[workflow_id]
-                logger.info(f"Cleaned up event history for workflow={workflow_id}")
-        
-        try:
-            loop = asyncio.get_event_loop()
-            loop.create_task(_delayed_cleanup())
-        except RuntimeError:
-            # No event loop running — just delete immediately
-            if workflow_id in self.event_history:
-                del self.event_history[workflow_id]
 
-    # ─── Convenience methods ───
-
-    async def send_workflow_started(self, workflow_id: str, mode: str, provider: str):
-        """Announce a workflow start, including the effective AI mode.
-
-        `mode` is "live" (real LLM) or "mock" (simulated demo data). The frontend
-        uses this to show an honest badge so mock output is never mistaken for
-        real analysis.
-        """
-        await self.broadcast(workflow_id, {
-            "type": "workflow_started",
-            "mode": mode,
-            "provider": provider,
-        })
-
-    async def send_agent_started(self, workflow_id: str, agent_name: str):
-        await self.broadcast(workflow_id, {
-            "type": "agent_started",
-            "agent": agent_name,
-        })
-
-    async def send_agent_thinking(self, workflow_id: str, agent_name: str, content: str):
-        await self.broadcast(workflow_id, {
-            "type": "agent_thinking",
-            "agent": agent_name,
-            "content": content,
-        })
-
-    async def send_agent_tool_call(self, workflow_id: str, agent_name: str, tool: str, query: str):
-        await self.broadcast(workflow_id, {
-            "type": "agent_tool_call",
-            "agent": agent_name,
-            "tool": tool,
-            "query": query,
-        })
-
-    async def send_agent_completed(self, workflow_id: str, agent_name: str, preview: str):
-        await self.broadcast(workflow_id, {
-            "type": "agent_completed",
-            "agent": agent_name,
-            "output_preview": preview,
-        })
-
-    async def send_inter_agent_message(self, workflow_id: str, sender: str, recipient: str, message: str):
-        await self.broadcast(workflow_id, {
-            "type": "inter_agent_message",
-            "from": sender,
-            "to": recipient,
-            "message": message,
-        })
-
-    async def send_workflow_completed(
-        self,
-        workflow_id: str,
-        project_id: Optional[str] = None,
-        report_available: bool = False,
-    ):
-        await self.broadcast(workflow_id, {
-            "type": "workflow_completed",
-            "project_id": project_id,
-            "report_available": report_available,
-            "download_url": f"/api/v1/projects/{project_id}/report" if project_id else None,
-        })
-        # Schedule cleanup
-        self.cleanup_workflow(workflow_id)
-
-    async def send_workflow_error(self, workflow_id: str, agent_name: str, error: str):
-        await self.broadcast(workflow_id, {
-            "type": "workflow_error",
-            "agent": agent_name,
-            "error": error,
-            "recoverable": True,
-        })
-
-    async def send_agent_reasoning_step(
-        self,
-        workflow_id: str,
-        agent_name: str,
-        step: int,
-        total_steps: int,
-        label: str,
-        content: str,
-    ):
-        """Emit a multi-step reasoning event (think → critique → refine)."""
-        await self.broadcast(workflow_id, {
-            "type": "agent_reasoning_step",
-            "agent": agent_name,
-            "step": step,
-            "total_steps": total_steps,
-            "label": label,
-            "content": content,
-        })
-
-    async def send_board_meeting_round(
-        self,
-        workflow_id: str,
-        round_number: int,
-        challenger: str,
-        target: str,
-        content: str,
-    ):
-        """Emit a board meeting debate round event."""
-        await self.broadcast(workflow_id, {
-            "type": "board_meeting_round",
-            "round": round_number,
-            "challenger": challenger,
-            "target": target,
-            "content": content,
-        })
-
-
-# Singleton
 ws_manager = WebSocketManager()
 

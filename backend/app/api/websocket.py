@@ -1,4 +1,4 @@
-"""AgentForge AI — WebSocket Endpoint"""
+"""Phantom Hunter — WebSocket endpoint (live hunt and investigator updates)"""
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from app.services.websocket_manager import ws_manager
@@ -8,10 +8,7 @@ router = APIRouter()
 
 @router.websocket("/ws/{workflow_id}")
 async def websocket_endpoint(websocket: WebSocket, workflow_id: str):
-    """WebSocket endpoint for real-time workflow updates.
-
-    Frontend connects here immediately after starting a workflow.
-    Events are pushed as agents run.
+    """WebSocket endpoint for live hunt updates; events are pushed as the agents run.
     """
     await ws_manager.connect(workflow_id, websocket)
     try:

@@ -1,13 +1,13 @@
 @echo off
-title AgentForge AI - One-Click Launcher
+title Phantom Hunter - One-Click Launcher
 cd /d "%~dp0"
 
 echo =====================================================
-echo      AgentForge AI  -  Clean One-Click Launch
+echo      Phantom Hunter  -  Clean One-Click Launch
 echo =====================================================
 echo.
 
-echo [1/6] Stopping any running AgentForge servers...
+echo [1/6] Stopping any running Phantom Hunter servers...
 powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort 8000,5180 -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }"
 echo    Ports 8000 and 5180 are now free.
 echo.
@@ -50,9 +50,9 @@ echo.
 echo [6/6] Starting servers...
 cd ..
 echo    Backend   - http://localhost:8000
-start "AgentForge Backend" cmd /k "cd /d "%~dp0backend" && call venv\Scripts\activate.bat && uvicorn app.main:app --reload --port 8000"
+start "Phantom Hunter Backend" cmd /k "cd /d "%~dp0backend" && call venv\Scripts\activate.bat && uvicorn app.main:app --reload --port 8000"
 echo    Frontend  - http://localhost:5180
-start "AgentForge Frontend" cmd /k "cd /d "%~dp0frontend" && npm run dev"
+start "Phantom Hunter Frontend" cmd /k "cd /d "%~dp0frontend" && npm run dev"
 
 echo.
 echo Waiting for the app to come online...
@@ -60,7 +60,7 @@ powershell -NoProfile -Command "$u='http://localhost:5180'; for($i=0;$i -lt 90;$
 
 echo.
 echo =====================================================
-echo   AgentForge is running!
+echo   Phantom Hunter is running!
 echo   - Frontend : http://localhost:5180   opening now
 echo   - Backend  : http://localhost:8000
 echo   - API Docs : http://localhost:8000/docs

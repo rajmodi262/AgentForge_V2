@@ -1,50 +1,47 @@
 /**
- * API Service — Unit Tests
- *
- * Tests API helper functions and URL construction.
+ * API client: the auth token is stored on sign-in, sent on every call, and dropped on a 401.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import * as api from './api';
 
-// Mock fetch globally
 const mockFetch = vi.fn();
-(globalThis as any).fetch = mockFetch;
+globalThis.fetch = mockFetch as unknown as typeof fetch;
 
-describe('API Service', () => {
+const ok = (body: unknown) => ({ ok: true, status: 200, json: () => Promise.resolve(body) });
+
+describe('API client', () => {
   beforeEach(() => {
-    mockFetch.mockClear();
+    mockFetch.mockReset();
+    localStorage.clear();
   });
 
-  it('API_BASE defaults to expected value', async () => {
-    // Import the module (uses import.meta.env.VITE_API_URL or fallback)
-    const api = await import('../services/api');
-    // The API base should be a string
-    expect(typeof (api as any).API_BASE).toBe('string');
+  it('login stores the token and later calls send it', async () => {
+    mockFetch.mockResolvedValueOnce(ok({ access_token: 'tok123', token_type: 'bearer' }));
+    await api.login('a@b.com', 'pw');
+    expect(api.isAuthenticated()).toBe(true);
+
+    mockFetch.mockResolvedValueOnce(ok({ id: '1', email: 'a@b.com', name: null, created_at: '' }));
+    await api.getMe();
+    const [url, opts] = mockFetch.mock.calls[1];
+    expect(url).toBe(`${api.API_BASE}/auth/me`);
+    expect(opts.headers.Authorization).toBe('Bearer tok123');
   });
 
-  it('handles fetch errors gracefully', async () => {
-    mockFetch.mockRejectedValueOnce(new Error('Network error'));
-
-    const api = await import('../services/api');
-    // getHealth should not throw — it should return null/undefined
-    try {
-      await api.getHealth();
-    } catch (e) {
-      // Expected — API wraps in throw
-      expect(e).toBeDefined();
-    }
+  it('a 401 clears the token and surfaces the server message', async () => {
+    localStorage.setItem('agentforge_token', 'expired');
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 401, json: () => Promise.resolve({ detail: 'Token expired' }) });
+    await expect(api.getMe()).rejects.toEqual({ status: 401, detail: 'Token expired' });
+    expect(api.isAuthenticated()).toBe(false);
   });
 
-  it('constructs correct URL for getHealth', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve({ status: 'ok' }),
-    });
+  it('a non-JSON error body still gives a readable error', async () => {
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 500, json: () => Promise.reject(new Error('html')) });
+    await expect(api.register('a@b.com', 'pw')).rejects.toEqual({ status: 500, detail: 'An error occurred' });
+  });
 
-    const api = await import('../services/api');
-    await api.getHealth();
-
-    expect(mockFetch).toHaveBeenCalledTimes(1);
-    const url = mockFetch.mock.calls[0][0];
-    expect(url).toContain('/health');
+  it('logout forgets the token', () => {
+    localStorage.setItem('agentforge_token', 't');
+    api.logout();
+    expect(api.isAuthenticated()).toBe(false);
   });
 });

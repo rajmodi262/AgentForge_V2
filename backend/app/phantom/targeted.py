@@ -24,7 +24,7 @@ from collections import defaultdict
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List
 
 from app.phantom import firecrawl
 from app.phantom.sources import fetch_all, is_relevant, search

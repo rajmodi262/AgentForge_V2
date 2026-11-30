@@ -11,15 +11,11 @@ services:
       - .env
     environment:
       - DATABASE_URL=postgresql://agentforge:agentforge_dev@postgres:5432/agentforge_db
-      - REDIS_URL=redis://redis:6379/0
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
     volumes:
       - ./backend:/app
-      - reports_data:/app/generated_reports
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
   frontend:
@@ -52,20 +48,6 @@ services:
       timeout: 5s
       retries: 5
 
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-    command: redis-server --appendonly yes
 
 volumes:
   postgres_data:
-  reports_data:
-  redis_data:

@@ -3,11 +3,9 @@
 Includes startup validation and security checks.
 """
 
-import os
 import secrets
 import logging
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import field_validator
 from functools import lru_cache
 
 logger = logging.getLogger(__name__)
@@ -60,18 +58,11 @@ class Settings(BaseSettings):
     ai_min_call_interval: float = 0.0
 
     # Mock Mode — OFF by default so a real LLM is used out of the box.
-    # When True (or when no API key is available), agents return clearly-labelled
-    # simulated data instead of calling a live model. The UI surfaces this as a
-    # "DEMO DATA" badge so mock output is never mistaken for real analysis.
+    # When True (or when no API key is available), Phantom refuses to extract or
+    # argue: made-up model output must never become evidence.
     mock_mode: bool = False
 
-    # Agents that run the 3-step generate → self-critique → refine loop
-    # (comma-separated keys: ceo,research,marketing,developer,finance,analytics,operations).
-    # Each adds 2 LLM calls, so keep this short on free tiers with daily token caps.
-    self_critique_agents: str = "ceo"
 
-    # Brave Search
-    brave_search_api_key: str = ""
 
     # Deployment environment: "development" | "production".
     # Only "production" enforces a real JWT secret — dev/demo auto-generates one.
@@ -85,18 +76,8 @@ class Settings(BaseSettings):
     # CORS
     frontend_url: str = "http://localhost:5180"
 
-    # AWS (Phase 4)
-    aws_access_key_id: str = ""
-    aws_secret_access_key: str = ""
-    aws_region: str = "ap-south-1"
 
-    # n8n Integration (400+ external integrations)
-    n8n_base_url: str = ""
-    n8n_api_key: str = ""
 
-    # Redis (task queue + caching)
-    redis_url: str = "redis://localhost:6379/0"
-    s3_bucket_name: str = "agentforge-reports"
 
     # Rate Limiting
     rate_limit_login: str = "10/minute"
@@ -149,8 +130,6 @@ class Settings(BaseSettings):
         if not has_key and (not self.anthropic_api_key or self.anthropic_api_key.startswith("sk-ant-xxxx")):
             warnings.append("ANTHROPIC_API_KEY is not set — mock mode will be used for AI generation.")
 
-        if not self.brave_search_api_key or self.brave_search_api_key.startswith("BSAxxxx"):
-            warnings.append("BRAVE_SEARCH_API_KEY is not set — web search will use the keyless Wikipedia API.")
 
         # Log all issues
         for w in warnings:

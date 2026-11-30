@@ -68,26 +68,3 @@ def test_groq_live_returns_valid_json_with_tokens():
     assert isinstance(data, dict)
     assert out["tokens_used"] > 0
     assert out["cost"] >= 0.0
-
-
-def test_groq_live_agent_end_to_end_validates():
-    """A full agent.run() against real Groq produces schema-valid output.
-
-    This is the end-to-end path the mock suite never covers: prompt build ->
-    real LLM -> JSON parse -> Pydantic validation gate in _generate_with_retries.
-    CEOAgent is used because its schema is all flat required strings, so the
-    validation gate is a meaningful-but-stable assertion.
-    """
-    from app.agents.ceo_agent import CEOAgent
-    from app.models.agent_outputs import CEOOutput
-
-    agent = CEOAgent()
-    agent.claude = _build_real_groq_service()  # inject real provider
-
-    brief = "A food delivery app for college hostels in India"
-    result = asyncio.run(agent.run(brief=brief, context={"brief": brief}))
-
-    assert isinstance(result["output"], dict)
-    assert result["tokens_used"] > 0
-    # The output passed the validation gate inside run(); confirm it round-trips.
-    CEOOutput(**result["output"])

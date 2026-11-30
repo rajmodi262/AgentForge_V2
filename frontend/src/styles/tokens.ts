@@ -1,5 +1,5 @@
 /**
- * AgentForge AI — Design Tokens
+ * Phantom Hunter — Design Tokens
  *
  * Single source of truth for all colors, typography, spacing, and
  * component styles. Change once here → updates everywhere.

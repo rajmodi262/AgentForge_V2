@@ -1,4 +1,4 @@
-"""AgentForge AI — Test Fixtures
+"""Phantom Hunter — Test Fixtures
 
 Shared fixtures for all test modules:
 - In-memory SQLite database with StaticPool (shared across connections)
@@ -80,36 +80,13 @@ def db_session():
 def auth_headers(client):
     """Register a test user and return auth headers."""
     response = client.post("/api/v1/auth/register", json={
-        "email": "test@agentforge.ai",
+        "email": "tester@example.com",
         "password": "TestPass123",
         "name": "Test User",
     })
     assert response.status_code == 200, f"Registration failed: {response.text}"
     token = response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
-
-
-@pytest.fixture
-def test_project(client, auth_headers):
-    """Create a test project and return it."""
-    response = client.post("/api/v1/projects/", json={
-        "title": "Test Project",
-        "business_idea": "An AI-powered tool for automated testing of web applications",
-        "target_market": "India",
-        "budget_range": "₹0-₹50K",
-    }, headers=auth_headers)
-    assert response.status_code == 200
-    return response.json()
-
-
-@pytest.fixture(autouse=True)
-def _no_live_web_search(monkeypatch):
-    """Keep the suite off the network: live Wikipedia search returns no results."""
-    from app.tools import web_search as web_search_module
-
-    async def _offline(query, count):
-        return []
-    monkeypatch.setattr(web_search_module, "_wikipedia_search", _offline)
 
 
 @pytest.fixture(autouse=True)

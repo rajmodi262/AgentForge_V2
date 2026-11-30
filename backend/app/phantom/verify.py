@@ -163,7 +163,6 @@ def verify_mention(mention: Dict[str, Any], article_text: str) -> Tuple[Dict[str
     for e in mention.get("events") or []:
         layer = e.get("layer") if isinstance(e.get("layer"), str) else getattr(e.get("layer"), "value", None)
         q_ok, q_why = quote_found(e.get("quote"), t)
-        words = LAYER_WORDS.get(layer or "", "")
         fits = event_fits(layer, e.get("quote", ""))
         ok = q_ok and fits
         ev_verdicts.append({"layer": layer, "ok": ok, "why": q_why if not q_ok else ("ok" if fits else f"quote doesn't describe {layer}")})

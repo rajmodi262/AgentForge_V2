@@ -29,38 +29,3 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
-
-
-# --- Projects ---
-class CreateProjectRequest(BaseModel):
-    title: str = Field(..., min_length=1, max_length=255)
-    business_idea: str = Field(..., min_length=10, max_length=5000)
-    target_market: Optional[str] = Field(None, max_length=255)
-    budget_range: Optional[str] = Field(None, max_length=100)
-
-    @field_validator("business_idea")
-    @classmethod
-    def sanitize_business_idea(cls, v: str) -> str:
-        """Strip potentially dangerous HTML/script content."""
-        try:
-            import bleach
-            v = bleach.clean(v, tags=[], strip=True)
-        except ImportError:
-            # Fallback: strip basic HTML tags
-            v = re.sub(r"<[^>]+>", "", v)
-        return v.strip()
-
-    @field_validator("title")
-    @classmethod
-    def sanitize_title(cls, v: str) -> str:
-        try:
-            import bleach
-            v = bleach.clean(v, tags=[], strip=True)
-        except ImportError:
-            v = re.sub(r"<[^>]+>", "", v)
-        return v.strip()
-
-
-class StartWorkflowRequest(BaseModel):
-    """Optional overrides when starting a workflow."""
-    use_mock: Optional[bool] = None  # Override global mock setting

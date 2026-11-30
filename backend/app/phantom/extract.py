@@ -57,7 +57,7 @@ KNOWN_DEVELOPERS: Dict[str, List[str]] = {
     "RackBank Datacenters": ["rackbank"], "Blackstone Lumina": ["lumina"], "Tata Power": ["tata power"],
     "TCS HyperVault": ["hypervault", "tata consultancy", "tcs"], "Infosys": ["infosys"], "Ascendas": ["ascendas"], "Bain Capital Bridge": ["bain capital"],
     "Gamuda Land": ["gamuda land"], "Sime Darby Property": ["sime darby"], "Iskandar Investment": ["iskandar investment"],
-    "Edgenta": ["edgenta"], "Johor Corporation": ["jcorp", "johor corporation"], "Yondr": ["yondr"],
+    "Edgenta": ["edgenta"], "Johor Corporation": ["jcorp", "johor corporation"],
     "Bitdeer": ["bitdeer"], "DCI Indonesia": ["dci indonesia", "dci"], "Digital Edge": ["digital edge"], "BDx": ["bdx", "big data exchange"],
     "Telkom Indonesia": ["telkom indonesia", "neutradc", "telkomsigma"], "Indosat": ["indosat"], "Sinar Mas": ["sinar mas"], "Lippo": ["lippo"],
     "Racks Central": ["racks central"], "SpaceDC": ["spacedc"], "Singtel": ["singtel"], "Gaw Capital": ["gaw capital"], "Avisirah": ["avisirah"], "Fortune Hospitality": ["fortune hospitality"],

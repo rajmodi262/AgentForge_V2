@@ -258,7 +258,7 @@ def main():
     db = SessionLocal()
     try:
         fn, pe = funnel(db), planted_errors(db)
-        audit = None  # audit samples are drawn deliberately (round 1 / round 2), not on every run
+        # audit samples are drawn deliberately (round 1 / round 2), not on every run
     finally:
         db.close()
     o = pe["overall"]

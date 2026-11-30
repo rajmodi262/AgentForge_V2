@@ -1,5 +1,5 @@
 /**
- * AgentForge AI — Login / Register Page
+ * Phantom Hunter — Login / Register Page
  * 
  * Glassmorphism card on dark background, matches Landing page aesthetic.
  */
@@ -26,7 +26,7 @@ export default function Login() {
       } else {
         await login(email, password);
       }
-      navigate('/dashboard');
+      navigate('/phantom');
     } catch {
       // Error is set in auth context
     } finally {
@@ -58,10 +58,10 @@ export default function Login() {
             WebkitTextFillColor: 'transparent',
             letterSpacing: '-0.02em',
           }}>
-            AgentForge
+            Phantom Hunter
           </div>
           <div style={{ color: '#64748b', fontSize: '0.85rem', marginTop: '0.25rem' }}>
-            AI-Powered Business Planning
+            Which data-centre projects are real
           </div>
         </div>
 
@@ -83,8 +83,8 @@ export default function Login() {
           </h2>
           <p style={{ color: '#64748b', fontSize: '0.9rem', margin: '0 0 2rem 0' }}>
             {isRegister
-              ? 'Start building your startup blueprint'
-              : 'Sign in to your AgentForge dashboard'
+              ? 'Track which data-centre projects are real'
+              : 'Sign in to the Phantom Hunter control room'
             }
           </p>
 
@@ -190,22 +190,6 @@ export default function Login() {
               {isRegister ? 'Sign In' : 'Sign Up'}
             </button>
           </div>
-        </div>
-
-        {/* Back to landing */}
-        <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-          <button
-            onClick={() => navigate('/')}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#475569',
-              cursor: 'pointer',
-              fontSize: '0.8rem',
-            }}
-          >
-            ← Back to Home
-          </button>
         </div>
       </div>
     </div>

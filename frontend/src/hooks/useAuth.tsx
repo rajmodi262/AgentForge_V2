@@ -1,5 +1,5 @@
 /**
- * AgentForge AI — Auth Hook
+ * Phantom Hunter — Auth Hook
  * 
  * React context for global authentication state.
  */

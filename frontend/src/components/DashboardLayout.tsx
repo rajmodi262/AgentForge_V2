@@ -1,5 +1,5 @@
 /**
- * AgentForge AI — Dashboard Layout
+ * Phantom Hunter — Dashboard Layout
  * 
  * Glassmorphic sidebar + header shell for all dashboard pages.
  */
@@ -9,12 +9,7 @@ import { useAuth } from '../hooks/useAuth';
 import { colors, typography, spacing, radii, gradients } from '../styles/tokens';
 
 const NAV_ITEMS = [
-  { path: '/phantom', icon: '👻', label: 'Phantom Hunter' },
-  { path: '/dashboard', icon: '📋', label: 'Projects' },
-  { path: '/observability', icon: '📊', label: 'Observability' },
-  { path: '/knowledge', icon: '🧠', label: 'Knowledge' },
-  { path: '/prompts', icon: '✏️', label: 'Prompts' },
-  { path: '/admin', icon: '⚙️', label: 'Admin' },
+  { path: "/phantom", icon: "👻", label: "Phantom Hunter" },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -58,10 +53,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
           }}>
-            AgentForge
+            Phantom Hunter
           </div>
           <div style={{ fontSize: '0.65rem', color: colors.textMuted, marginTop: '2px', letterSpacing: '0.05em' }}>
-            AI PLATFORM
+            PIPELINE INTELLIGENCE
           </div>
         </div>
 

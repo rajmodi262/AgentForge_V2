@@ -27,7 +27,7 @@ from langgraph.graph import END, START, StateGraph
 from app.database import SessionLocal
 from app.phantom import score as S
 from app.phantom.extract import MAX_CHARS, extract_article, gazetteer_developer, mine_evidence, project_sentences, upgrade_events
-from app.phantom.geo import coords, infer_country, resolve_place
+from app.phantom.geo import coords, infer_country
 from app.phantom.models import PhAnomaly, PhArticle, PhEvidence, PhMention, PhProject, PhRun
 from app.phantom.power import drop_shared, mine_power
 from app.phantom.resolve import code_country, facility_code, resolve

@@ -1,18 +1,16 @@
-"""AgentForge AI — AI Service (Claude + Gemini with Dynamic Mock Fallback)
+"""Phantom Hunter — LLM provider layer (Groq, Gemini, Claude or a local Ollama model)
 
 Supports Claude (Anthropic) and Gemini (Google) as AI providers.
 Auto-selects the best available provider based on configured API keys.
-Falls back to intelligent mock mode when no keys are available.
+With no provider reachable it runs in mock mode, where Phantom refuses to extract.
 """
 
 import json
 import time
-import random
-import hashlib
 import logging
 import asyncio
 from typing import Optional
-from tenacity import retry, wait_exponential, stop_after_attempt, retry_if_exception_type
+from tenacity import retry, wait_exponential, stop_after_attempt
 from app.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -80,156 +78,6 @@ def _ollama_reachable() -> bool:
     return ok
 
 
-# ─────────────────────────────── Keywords & Mock Helpers ───────────────────────────────
-
-def _extract_keywords(text: str) -> list:
-    """Extract meaningful keywords from business idea text."""
-    stop_words = {
-        "a", "an", "the", "is", "are", "was", "were", "be", "been", "being",
-        "have", "has", "had", "do", "does", "did", "will", "would", "shall",
-        "should", "may", "might", "must", "can", "could", "i", "we", "you",
-        "they", "he", "she", "it", "my", "your", "our", "their", "this",
-        "that", "these", "those", "and", "or", "but", "if", "in", "on",
-        "at", "to", "for", "of", "with", "by", "from", "as", "into",
-        "through", "about", "between", "want", "need", "like", "make",
-        "create", "build", "app", "platform", "service", "product",
-    }
-    words = text.lower().split()
-    keywords = [w.strip(".,!?:;\"'()[]{}") for w in words if len(w) > 2 and w.lower() not in stop_words]
-    return keywords[:10]
-
-
-def _generate_startup_name(keywords: list) -> str:
-    """Generate a plausible startup name from keywords."""
-    suffixes = ["ly", "ify", "hub", "stack", "labs", "base", "flow", "sync", "nest", "hive", "spot"]
-    if keywords:
-        base = keywords[0].capitalize()
-        suffix = random.choice(suffixes)
-        return f"{base}{suffix}"
-    return "LaunchPad"
-
-
-def _seed_random(text: str):
-    """Seed random based on input for consistent but varied results."""
-    seed = int(hashlib.md5(text.encode()).hexdigest()[:8], 16)
-    random.seed(seed)
-
-
-def _generate_dynamic_mock(agent_name: str, user_message: str) -> dict:
-    """Generate input-aware mock responses based on the user's business idea."""
-    _seed_random(user_message + agent_name)
-    keywords = _extract_keywords(user_message)
-    industry = keywords[0].capitalize() if keywords else "Technology"
-    industry2 = keywords[1].capitalize() if len(keywords) > 1 else "Digital"
-    startup_name = _generate_startup_name(keywords)
-    
-    target_market = "India"
-    for market_kw in ["india", "us", "global", "europe", "asia", "africa", "usa", "uk"]:
-        if market_kw in user_message.lower():
-            target_market = market_kw.capitalize()
-            break
-
-    tam = random.randint(2, 15)
-    sam = round(tam * random.uniform(0.05, 0.15), 1)
-    som = round(sam * random.uniform(0.005, 0.02), 2)
-    cagr = random.randint(18, 35)
-    price_low = random.choice([29, 49, 79, 99, 149, 199])
-    price_high = price_low * random.choice([2, 3, 4])
-    break_even_month = random.randint(8, 18)
-
-    responses = {
-        "CEO Agent": {
-            "startup_name_suggestion": startup_name,
-            "problem_statement": f"The {industry.lower()} space faces critical inefficiencies — existing solutions are fragmented, overpriced, and fail to serve the core user need.",
-            "solution_description": f"{startup_name} is an AI-powered {industry.lower()} platform that automates key workflows and delivers 10x better outcomes at a fraction of the cost.",
-            "target_user_primary": f"Professionals and small businesses in {target_market} working in the {industry.lower()} sector, ages 25-45",
-            "target_user_secondary": "Enterprise clients",
-            "business_model_type": random.choice(["B2B SaaS", "B2C", "B2B2C", "Marketplace", "D2C"]),
-            "revenue_model": f"Monthly subscription with tiered pricing (₹{price_low}-₹{price_high}/month)",
-            "geographic_focus": f"{target_market} — starting with tier-1 cities",
-            "industry_vertical": f"{industry} / {industry2}",
-            "stage_assumption": "Pre-seed",
-            "key_assumptions": ["Market is ready for AI", "Users will pay for efficiency", "CAC can be kept low"],
-            "top_risks": ["Competition from incumbents", "Regulatory changes", "High initial churn"],
-            "questions_for_research_agent": ["What is the exact TAM in tier-1 cities?", "Who are the direct competitors?"],
-            "questions_for_marketing_agent": ["What is the most effective acquisition channel?", "How do we position against legacy players?"],
-            "questions_for_developer_agent": ["Can we build this in 8 weeks?", "What is the optimal tech stack?"],
-            "questions_for_finance_agent": ["When will we break even?", "How much funding do we need?"],
-            "executive_brief": f"{startup_name} targets the ${tam}B {industry.lower()} market in {target_market}."
-        },
-        "Research Agent": {
-            "market_size": {"tam": f"${tam}B", "sam": f"${sam}B", "som": f"${som}B", "source": "Industry Reports 2024"},
-            "market_growth_rate": f"{cagr}% CAGR (2023-2028)",
-            "market_trends": [f"AI adoption in {industry.lower()}", f"Shift to cloud-native {industry.lower()} platforms"],
-            "competitors": [{"name": f"LegacyCorp {industry}", "description": "Incumbent player", "funding": "Series C, $50M", "weakness": "Outdated UI, expensive"}],
-            "customer_personas": [{"name": "Tech-savvy Manager", "description": "Mid-level manager looking for efficiency", "pain_points": ["Manual workflows", "Data silos"], "willingness_to_pay": f"₹{price_high}/month"}],
-            "regulatory_considerations": ["Data privacy laws (DPDP Act)", "Industry-specific compliance"],
-            "market_opportunities": ["Underserved tier-2 markets", "AI-driven personalization"],
-            "market_risks": ["Price sensitivity", "Low switching costs"],
-            "research_gaps": ["Detailed churn data of competitors", "Exact LTV across different cohorts"],
-            "sources_consulted": ["Gartner Reports", "Industry Whitepapers", "Public Financials"],
-        },
-        "Marketing Agent": {
-            "brand_name": startup_name,
-            "brand_tagline": f"Smart {industry}. Simplified.",
-            "brand_personality": "Modern, trustworthy, innovative",
-            "positioning_statement": f"For {industry.lower()} professionals, {startup_name} delivers AI-powered automation at ₹{price_low}/month.",
-            "target_channels": [{"channel": "LinkedIn Ads", "strategy": "Target mid-level managers", "expected_cac": "₹1500"}, {"channel": "Content SEO", "strategy": "Industry specific guides", "expected_cac": "₹300"}],
-            "launch_strategy": {"phase_1": "Waitlist & Beta", "phase_2": "Public Launch", "phase_3": "Growth & Scale"},
-            "pricing_strategy": {"starter_plan": f"₹{price_low}/mo", "popular_plan": f"₹{price_high}/mo", "trial": "14-day free trial"},
-            "viral_mechanics": ["Referral discounts", "Watermarked free tier"],
-            "estimated_monthly_budget": f"₹{random.randint(50000, 200000)}/month"
-        },
-        "Developer Agent": {
-            "recommended_stack": {"frontend": "React/Next.js", "backend": "Python FastAPI", "database": "PostgreSQL + Redis", "hosting": "AWS / Vercel", "payments": "Stripe / Razorpay"},
-            "mvp_features": [{"feature": f"Core {industry.lower()} workflow", "priority": "P0", "effort_days": 8}],
-            "architecture_diagram": f"Client -> Load Balancer -> {startup_name} API -> Database",
-            "development_roadmap": {"month_1": "Core API and Auth", "month_2": "Frontend Integration", "month_3": "Beta testing and bug fixes"},
-            "estimated_monthly_infra_cost": f"₹{random.choice([2000, 5000])}/month",
-            "generated_code": {"backend_entrypoint": "from fastapi import FastAPI...", "database_schema": "CREATE TABLE users...", "api_routes": "@app.get('/api')...", "docker_compose": "version: '3'...", "env_template": "DB_URL=..."}
-        },
-        "Finance Agent": {
-            "revenue_projections": {
-                "month_1": {"subscribers": random.randint(10, 50), "revenue": random.randint(10000, 50000), "costs": 40000, "profit": -30000},
-                "month_6": {"subscribers": random.randint(300, 800), "revenue": random.randint(300000, 800000), "costs": 200000, "profit": 100000},
-                "month_12": {"subscribers": random.randint(1000, 2000), "revenue": random.randint(1000000, 2000000), "costs": 500000, "profit": 500000},
-                "month_36": {"subscribers": random.randint(5000, 10000), "revenue": random.randint(5000000, 10000000), "costs": 1500000, "profit": 3500000}
-            },
-            "unit_economics": {"gross_margin": f"{random.randint(60, 80)}%", "ltv_cac_ratio": f"{random.randint(8, 25)}:1", "average_revenue_per_user": f"₹{price_low}", "cost_per_unit": "₹50"},
-            "break_even_analysis": {"expected_break_even_month": f"Month {break_even_month}", "monthly_fixed_costs": "₹200000", "break_even_subscribers": 500},
-            "funding_recommendation": f"Raise ${random.choice(['500k', '1M'])} Pre-seed",
-            "key_financial_risks": ["Higher CAC than expected", "Delayed monetization"]
-        },
-        "Analytics Agent": {
-            "core_kpis": [{"kpi": "MAU", "target": "85% of subscribers", "measurement": "Mixpanel"}],
-            "tracking_plan": {"events": ["Sign Up", "Core Action", "Upgrade"], "tools": ["Mixpanel", "Google Analytics", "Sentry"]},
-            "growth_metrics": {"north_star_metric": f"Weekly active {industry.lower()} workflows completed", "leading_indicators": ["Daily logins", "Feature usage"], "lagging_indicators": ["Churn rate", "MRR"]},
-            "dashboard_recommendations": ["User retention cohort analysis", "Real-time funnel conversion"]
-        },
-        "Operations Agent": {
-            "week_1_to_4_checklist": [{"week": 1, "tasks": [f"Register domain {startup_name.lower()}.com", "Set up cloud infrastructure"]}, {"week": 2, "tasks": ["Launch landing page"]}, {"week": 3, "tasks": ["Beta testing"]}, {"week": 4, "tasks": ["Public launch"]}],
-            "hiring_plan": {"month_1": ["1 Full-stack Developer", "1 Designer (part-time)"], "month_3": ["1 Marketing Lead", "1 Customer Success Agent"], "month_6": ["2 Sales Reps", "1 Data Analyst"]},
-            "process_documentation": {"daily_ops": "Daily standups, weekly sprint planning", "quality_control": "Code reviews, automated testing", "customer_support": "ZenDesk SLA within 2 hours"},
-            "immediate_actions": [f"Register domain {startup_name.lower()}.com", "Set up cloud infrastructure"],
-            "legal_checklist": ["Incorporate company", "Draft Terms of Service", "File for trademarks"],
-            "tools_stack": [{"tool": "Notion", "purpose": "Documentation", "cost": "$10/mo"}, {"tool": "Slack", "purpose": "Communication", "cost": "$8/mo"}],
-            "decision_framework": "Data-driven, customer-centric",
-            "success_criteria_90_days": [f"{random.randint(300, 800)}+ active subscribers", "< 10% monthly churn"]
-        },
-        "Board Meeting": {
-            "debate_points": [
-                {"challenger": "Finance Agent", "target": "Marketing Agent", "challenge": "CAC expectation is too low for this B2B segment.", "rebuttal": "We will leverage organic SEO to offset paid CAC.", "resolution": "Agreed to blend paid and organic channels to maintain target CAC."}
-            ],
-            "consensus_score": random.randint(75, 95),
-            "key_risks_after_debate": ["Execution speed against incumbents", "Regulatory compliance in data handling"],
-            "revised_recommendations": ["Prioritize SOC2 compliance early", "Focus on a niche tier-2 market before expanding"],
-            "board_decision": f"The board approves the strategic direction for {startup_name} with a focus on sustainable growth and early monetization."
-        }
-    }
-
-    return responses.get(agent_name, {"status": "analysis_complete", "agent": agent_name})
-
-
 # ─────────────────────────────── AI Service Class ───────────────────────────────
 
 class ClaudeService:
@@ -244,7 +92,6 @@ class ClaudeService:
     def __init__(self):
         self.mock_mode = settings.mock_mode
         self.provider = self._resolve_provider()
-        self.degraded_to_mock = False  # set True if a live request ever falls back to mock
         self._last_call_ts = 0.0       # for the optional inter-call throttle
         self._call_lock = asyncio.Lock()
         # Gemini multi-key rotation: primary key + any comma-separated extras, deduped.
@@ -273,61 +120,6 @@ class ClaudeService:
             self.provider = "mock"
         else:
             logger.info(f"AI Service initialized (primary provider={self.provider})")
-
-    def mode_info(self) -> dict:
-        """Effective runtime AI mode, for surfacing in the API/UI.
-
-        Reflects what will ACTUALLY happen on the next call — including the
-        silent fallback to mock when no provider client could be created — so
-        the frontend can show an honest "DEMO DATA" badge.
-        """
-        return {
-            "mode": "mock" if self.mock_mode else "live",
-            "provider": self.provider,
-        }
-
-    async def verify_provider(self) -> dict:
-        """Confirm the configured provider key actually works, once per process.
-
-        A key can be *present but invalid* (revoked/expired) — in which case
-        every request silently falls back to mock. Without this check the UI
-        would dishonestly show "live". We do one cheap ping; if it fails we
-        honestly degrade to mock so the badge tells the truth. Cached.
-        """
-        if getattr(self, "_verified", False) or self.mock_mode:
-            self._verified = True
-            return self.mode_info()
-
-        # JSON-shaped ping: the Groq/Gemini paths enforce JSON output, so a plain-text
-        # reply would spuriously fail. Small token budget keeps the check cheap.
-        _ping = ("health check", 'Return this exact JSON object: {"status": "ok"}', 50)
-        last_err = None
-        for provider in self._provider_chain():
-            client = self._get_client(provider)
-            if client is None:
-                continue
-            try:
-                if provider == "groq":
-                    await self._groq_generate(client, *_ping)
-                elif provider == "ollama":
-                    await self._ollama_generate(*_ping)
-                elif provider == "gemini":
-                    await self._gemini_generate(client, *_ping)
-                else:
-                    await self._claude_generate(client, *_ping)
-                self.provider = provider
-                self._verified = True
-                logger.info(f"AI provider verified: {provider}")
-                return self.mode_info()
-            except Exception as e:
-                last_err = e
-                logger.warning(f"Provider '{provider}' failed verification: {e}")
-
-        logger.error(f"All AI providers failed verification ({last_err}) — running in DEMO (mock) mode")
-        self.mock_mode = True
-        self.provider = "mock"
-        self._verified = True
-        return self.mode_info()
 
     def _resolve_provider(self) -> str:
         """Determine the primary AI provider."""
@@ -464,10 +256,7 @@ class ClaudeService:
                 last_err = e
                 logger.warning(f"Provider '{provider}' failed: {e} — trying next")
 
-        logger.error(f"All providers failed ({last_err}) — falling back to mock for this request")
-        # Mark that at least one live request silently degraded to mock this process —
-        # lets callers (e.g. the eval) detect token-budget/rate-limit contamination.
-        self.degraded_to_mock = True
+        logger.error(f"All providers failed ({last_err})")
         return await self._mock_generate(agent_name, user_message)
 
     async def generate_structured(
@@ -620,54 +409,9 @@ class ClaudeService:
             "cost": cost,
         }
 
-    async def generate_critique(
-        self,
-        original_output: str,
-        critique_prompt: str,
-        agent_name: str = "unknown",
-        max_tokens: int = 2048,
-    ) -> dict:
-        """Generate a self-critique of a previous agent output.
-
-        Used in multi-step reasoning: step 2 (critique) and step 3 (refinement).
-        """
-        if self.mock_mode:
-            await asyncio.sleep(random.uniform(0.3, 0.8))
-            return {
-                "content": json.dumps({
-                    "weaknesses": [
-                        "Market size assumptions may be optimistic — needs primary data validation",
-                        "Competitor moat analysis is surface-level — deeper differentiation needed",
-                        "Timeline assumes ideal hiring velocity which rarely materializes"
-                    ],
-                    "improvements": [
-                        "Add sensitivity analysis for TAM/SAM figures",
-                        "Include detailed competitive positioning matrix",
-                        "Build contingency buffer of 30% into all timelines"
-                    ],
-                    "confidence_before": 65,
-                    "confidence_after": 82
-                }),
-                "tokens_used": random.randint(400, 1200),
-                "cost": 0.0,
-            }
-
-        system = f"You are the self-critique module for {agent_name}. Be brutally honest."
-        user_msg = f"{critique_prompt}\n\nPREVIOUS OUTPUT:\n{original_output}"
-
-        return await self.generate(system, user_msg, agent_name, max_tokens)
-
     async def _mock_generate(self, agent_name: str, user_message: str) -> dict:
-        """Return dynamic, input-aware mock response."""
-        await asyncio.sleep(random.uniform(0.5, 1.5))
-        mock_data = _generate_dynamic_mock(agent_name, user_message)
-        return {
-            "provider": "mock",
-            "content": json.dumps(mock_data),
-            "thought": f"Analyzing the brief to formulate {agent_name} strategy. Identifying key market parameters and aligning with the CEO's vision. Extracting insights...",
-            "tokens_used": random.randint(800, 2500),
-            "cost": 0.0,
-        }
+        """No provider answered. Never invent content: Phantom output becomes evidence."""
+        raise RuntimeError(f"No AI provider reachable for {agent_name}")
 
     @retry(
         wait=wait_exponential(multiplier=1, min=2, max=10),
@@ -928,67 +672,6 @@ class ClaudeService:
             "cost": cost,
         }
 
-    async def write_agent_log(
-        self,
-        workflow_id,
-        agent_name: str,
-        *,
-        tokens: int = 0,
-        cost: float = 0.0,
-        latency_ms: int = 0,
-        status: str = "success",
-        provider: Optional[str] = None,
-        input_preview: str = "",
-        output_preview: str = "",
-    ) -> None:
-        """Persist one LLM call to the AgentLog table for observability.
-
-        No-ops when workflow_id is absent (standalone agent runs / tests).
-        Best-effort: any DB error is swallowed so logging never breaks a run.
-        The blocking insert runs in a worker thread.
-        """
-        if not workflow_id:
-            return
-
-        provider = provider or ("mock" if self.mock_mode else self.provider)
-        model_name = {
-            "groq": self.groq_model,
-            "gemini": self.gemini_model,
-            "claude": settings.claude_model,
-            "ollama": settings.ollama_model,
-        }.get(provider) or provider
-
-        def _insert():
-            from app.database import get_session_factory
-            from app.models.db_models import AgentLog
-            db = get_session_factory()()
-            try:
-                db.add(AgentLog(
-                    workflow_id=workflow_id,
-                    agent_name=agent_name,
-                    total_tokens=tokens,
-                    cost_usd=cost,
-                    latency_ms=latency_ms,
-                    model_provider=provider,
-                    model_name=model_name,
-                    status=status,
-                    input_preview=(input_preview or "")[:500],
-                    output_preview=(output_preview or "")[:500],
-                ))
-                db.commit()
-            except Exception as e:
-                db.rollback()
-                logger.debug(f"AgentLog write skipped: {e}")
-            finally:
-                db.close()
-
-        try:
-            await asyncio.to_thread(_insert)
-        except Exception as e:
-            logger.debug(f"AgentLog offload skipped: {e}")
-
-
-# ─────────────────────────────── Singleton ───────────────────────────────
 
 _claude_service: Optional[ClaudeService] = None
 
