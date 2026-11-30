@@ -8,7 +8,7 @@ psycopg2-binary==2.9.10
 
 # LangGraph (the hunt loop)
 langgraph>=1.1.0
-langchain-core>=1.3.0
+langchain-core>=1.8.5
 
 # Phantom Hunter — scouting, fuzzy matching, analytics exports
 feedparser==6.0.11
