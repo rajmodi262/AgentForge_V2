@@ -116,6 +116,8 @@ async def _post(client: httpx.AsyncClient, path: str, payload: dict, timeout: fl
                 await asyncio.sleep(wait)
             _last_call[0] = time.monotonic()
         r = await client.post(f"{API}{path}", headers=_headers(), timeout=timeout, json=payload)
+        if r.status_code == 402:  # the account itself has no credits: stop the run cleanly, nothing was charged
+            raise BudgetExceeded("Firecrawl account is out of credits (402 Payment Required)")
         if r.status_code != 429:
             b.charge(kind, credits)
             return r

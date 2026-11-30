@@ -118,3 +118,12 @@ def test_rate_limit_waits_retries_and_is_not_charged(key, monkeypatch):
     page = asyncio.run(go())
     assert page and len(calls) == 3
     assert firecrawl.budget().spent == 1          # two rate-limited attempts cost nothing
+
+
+def test_an_account_with_no_credits_stops_the_run_cleanly_and_charges_nothing(key):
+    async def go():
+        async with _client(lambda req: httpx.Response(402, json={"error": "Payment Required"})) as c:
+            return await firecrawl.search(c, "AirTrunk JHB2", "Malaysia")
+    with pytest.raises(firecrawl.BudgetExceeded, match="out of credits"):
+        asyncio.run(go())
+    assert firecrawl.budget().spent == 0
