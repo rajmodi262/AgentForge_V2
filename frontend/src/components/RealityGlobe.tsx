@@ -7,7 +7,7 @@
  */
 import { useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Html } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { fmtMW, scoreColor } from '../services/phantom';
 
@@ -33,6 +33,30 @@ function toVec(lat: number, lon: number, r = R) {
   const phi = (90 - lat) * (Math.PI / 180);
   const theta = (lon + 180) * (Math.PI / 180);
   return new THREE.Vector3(-r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+}
+
+/** A country name as a sprite. drei's <Html> made one React root per label, and those threw on unmount when you left the page. */
+function Label({ text, at, hot }: { text: string; at: THREE.Vector3; hot: boolean }) {
+  const [tex, w, h] = useMemo(() => {
+    const px = (hot ? 11 : 9) * 4, c = document.createElement('canvas'), ctx = c.getContext('2d')!;
+    const font = `${px}px "JetBrains Mono", monospace`;
+    ctx.font = font;
+    const spaced = text.split('').join(' ');
+    c.width = Math.ceil(ctx.measureText(spaced).width) + px; c.height = Math.ceil(px * 1.6);
+    ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = '#000'; ctx.shadowBlur = px / 2;
+    ctx.fillStyle = hot ? '#c4b5fd' : '#4b4670';
+    ctx.fillText(spaced, c.width / 2, c.height / 2);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return [t, c.width, c.height];
+  }, [text, hot]);
+  const k = 0.006 / 4; // ≈ world units per screen pixel at the default zoom, canvas drawn at 4×
+  return (
+    <sprite position={at} scale={[w * k, h * k, 1]}>
+      <spriteMaterial map={tex} transparent depthWrite={false} />
+    </sprite>
+  );
 }
 
 function Earth() {
@@ -67,13 +91,8 @@ function Earth() {
         <lineBasicMaterial color="#4c3b9e" transparent opacity={0.35} />
       </lineSegments>
       {[['INDIA', 22, 79], ['MALAYSIA', 4.2, 101.9], ['SINGAPORE', 1.35, 103.8], ['INDONESIA', -2, 113], ['THAILAND', 15.5, 101]].map(([label, lat, lon]) => {
-        const v = toVec(lat as number, lon as number, R * 1.01);
         const hot = label === 'INDIA' || label === 'MALAYSIA';
-        return (
-          <Html key={label as string} position={[v.x, v.y, v.z]} center style={{ pointerEvents: 'none' }}>
-            <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: hot ? 11 : 9, letterSpacing: '0.2em', color: hot ? '#c4b5fd' : '#4b4670', whiteSpace: 'nowrap', textShadow: '0 0 6px #000' }}>{label}</div>
-          </Html>
-        );
+        return <Label key={label as string} text={label as string} at={toVec(lat as number, lon as number, R * 1.01)} hot={hot} />;
       })}
       <points geometry={dots}>
         <pointsMaterial color="#3b2d7a" size={0.012} transparent opacity={0.8} />
@@ -113,15 +132,6 @@ function Bar({ p, maxMw, onPick, hovered, setHovered, look }: { p: PhProject; ma
         <ringGeometry args={[0.03, 0.045, 24]} />
         <meshBasicMaterial color={col} transparent opacity={0.8} side={THREE.DoubleSide} />
       </mesh>
-      {isH && (
-        <Html position={[0, hA + 0.08, 0]} center style={{ pointerEvents: 'none' }}>
-          <div style={{ background: 'rgba(10,8,20,0.92)', border: `1px solid ${col}`, borderRadius: 8, padding: '6px 10px', color: '#fff', fontSize: 12, whiteSpace: 'nowrap', fontFamily: 'Inter, sans-serif' }}>
-            <b>{p.name}</b><br />
-            {p.capacity_mw ? `${fmtMW(p.capacity_mw)} announced` : 'size not stated'} ·<span style={{ color: col }}>{look.detailOf ? look.detailOf(p) : `${Math.round((p.reality_score || 0) * 100)}% real`}</span><br />
-            <span style={{ color: '#94a3b8' }}>{[p.stage_name, p.city || p.country].filter(Boolean).join(' · ')}</span>
-          </div>
-        </Html>
-      )}
     </group>
   );
 }
@@ -148,8 +158,18 @@ export default function RealityGlobe({ projects, onPick, height = 460, look = {}
   const maxMw = Math.max(200, ...placed.map((p) => p.capacity_mw || 0));
   // look at South / South-East Asia
   const cam = toVec(14, 92, 4.6);
+  // the hover card follows the mouse through a ref, so moving the mouse never re-renders the globe
+  const mouse = useRef({ x: 0, y: 0 });
+  const tip = useRef<HTMLDivElement>(null);
+  const hp = hovered ? jittered.find((p) => p.id === hovered) : undefined;
+  const hcol = hp ? (look.colorOf ? look.colorOf(hp) : scoreColor(hp.reality_score || 0)) : '';
   return (
-    <div style={{ height, borderRadius: 16, overflow: 'hidden', background: 'radial-gradient(ellipse at center, #140d2e 0%, #05040b 70%)', position: 'relative' }}>
+    <div style={{ height, borderRadius: 16, overflow: 'hidden', background: 'radial-gradient(ellipse at center, #140d2e 0%, #05040b 70%)', position: 'relative' }}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        mouse.current = { x: e.clientX - r.left, y: e.clientY - r.top };
+        if (tip.current) { tip.current.style.left = `${mouse.current.x}px`; tip.current.style.top = `${mouse.current.y - 14}px`; }
+      }}>
       <Canvas camera={{ position: [cam.x, cam.y, cam.z], fov: 40 }} onPointerMissed={() => setHovered(null)}>
         <ambientLight intensity={0.6} />
         <pointLight position={[5, 5, 5]} intensity={40} color="#a78bfa" />
@@ -159,6 +179,13 @@ export default function RealityGlobe({ projects, onPick, height = 460, look = {}
         </Spinner>
         <OrbitControls enablePan={false} minDistance={3} maxDistance={8} rotateSpeed={0.5} />
       </Canvas>
+      {hp && (
+        <div ref={tip} style={{ position: 'absolute', left: mouse.current.x, top: mouse.current.y - 14, transform: 'translate(-50%, -100%)', pointerEvents: 'none', background: 'rgba(10,8,20,0.92)', border: `1px solid ${hcol}`, borderRadius: 8, padding: '6px 10px', color: '#fff', fontSize: 12, whiteSpace: 'nowrap', fontFamily: 'Inter, sans-serif' }}>
+          <b>{hp.name}</b><br />
+          {hp.capacity_mw ? `${fmtMW(hp.capacity_mw)} announced` : 'size not stated'} ·<span style={{ color: hcol }}>{look.detailOf ? look.detailOf(hp) : `${Math.round((hp.reality_score || 0) * 100)}% real`}</span><br />
+          <span style={{ color: '#94a3b8' }}>{[hp.stage_name, hp.city || hp.country].filter(Boolean).join(' · ')}</span>
+        </div>
+      )}
       <div style={{ position: 'absolute', left: 14, bottom: 12, fontSize: 11, color: '#94a3b8', fontFamily: 'JetBrains Mono, monospace', lineHeight: 1.6 }}>
         {look.legend ?? (<>
           <span style={{ display: 'inline-block', width: 10, height: 10, background: '#c4b5fd', opacity: 0.4, marginRight: 6 }} />announced MW
