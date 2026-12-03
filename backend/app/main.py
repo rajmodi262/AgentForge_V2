@@ -45,6 +45,9 @@ async def lifespan(app: FastAPI):
     if settings.phantom_auto_seed:
         from app.phantom.seed import auto_seed
         auto_seed()  # a fresh clone shows the real Phantom Hunter data, not an empty dashboard
+    from app.phantom.store import close_interrupted_runs
+    if n := close_interrupted_runs():
+        logger.warning(f"Marked {n} interrupted hunt(s) as failed")
     logger.info(f"Phantom Hunter started (mock_mode={settings.mock_mode})")
     yield
     logger.info("Phantom Hunter shutting down")

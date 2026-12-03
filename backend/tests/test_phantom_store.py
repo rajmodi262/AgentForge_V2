@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 import pytest
 
 from app.phantom import store
-from app.phantom.models import PhArticle, PhMention
+from app.phantom.models import PhArticle, PhMention, PhRun
 from app.phantom.sources import FeedItem, FetchedArticle
 from tests.conftest import TestSessionLocal
 
@@ -68,3 +68,13 @@ def test_save_mentions_marks_the_article_extracted():
     assert db.query(PhArticle).get(aid).extracted is True
     assert db.query(PhMention).filter(PhMention.article_id == aid).count() == 2
     db.close()
+
+
+def test_startup_closes_interrupted_runs_and_leaves_finished_ones(db_session):
+    db_session.add_all([PhRun(region="singapore", status="running"), PhRun(region="india", status="completed", stats={"projects": 1})])
+    db_session.commit()
+    assert store.close_interrupted_runs() == 1
+    assert store.close_interrupted_runs() == 0
+    runs = {r.region: r for r in db_session.query(PhRun).all()}
+    assert runs["singapore"].status == "failed" and runs["singapore"].finished_at
+    assert runs["india"].status == "completed" and runs["india"].stats == {"projects": 1}

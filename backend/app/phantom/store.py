@@ -2,11 +2,28 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Iterable, List
 
 from app.database import SessionLocal
-from app.phantom.models import PhArticle, PhMention
+from app.phantom.models import PhArticle, PhMention, PhRun
 from app.phantom.sources import FetchedArticle, is_relevant, normalise_title
+
+
+def close_interrupted_runs() -> int:
+    """Called at startup: a run left "running" died with the old server, and would block every new hunt.
+
+    shortcut: assumes one server process; with several workers, track a heartbeat per run instead.
+    """
+    db = SessionLocal()
+    try:
+        n = db.query(PhRun).filter(PhRun.status == "running").update(
+            {"status": "failed", "stats": {"error": "interrupted: the server stopped during this run"},
+             "finished_at": datetime.now(timezone.utc)})
+        db.commit()
+        return n
+    finally:
+        db.close()
 
 
 def save_articles(fetched: Iterable[FetchedArticle]) -> dict:
