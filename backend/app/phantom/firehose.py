@@ -2,13 +2,14 @@
 
     python -m app.phantom.firehose --start 2026-11-26 --days 7    # scan (resumes where it stopped), then report
     python -m app.phantom.firehose --report                       # rebuild the report from the checkpoint
+    python -m app.phantom.firehose --ingest 1000                  # fetch the candidate pages, then extract, verify and re-score
 
 The other scouts ask a search engine for data-centre news. This one reads every record GDELT
 publishes (one GKG file per 15 minutes) and throws away what is not about a data centre. Files are
 streamed through memory and never saved; the checkpoint keeps one line per file, so a stopped run resumes.
 
-The output is *candidate links*, not projects or evidence: nothing here reaches the tracker until the
-extractor and the verifier have read the article.
+The scan's output is *candidate links*, not projects or evidence. `--ingest` sends them through the same gate as every
+other scout: robots.txt, the relevance filter, the extractor and the verifier. Only verified mentions reach the tracker.
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ import json
 import re
 import time
 import zipfile
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List
 
@@ -156,12 +157,47 @@ def report() -> dict:
     return res
 
 
+async def ingest(limit: int, cands: List[dict]) -> dict:
+    """Candidate links → articles → verified mentions → projects. Safe to repeat: known URLs are not fetched again."""
+    from app.database import SessionLocal, init_db
+    from app.phantom.models import PhArticle, PhProject
+    from app.phantom.pipeline import rebuild_projects
+    from app.phantom.run_extract import main as extract_pending
+    from app.phantom.sources import FeedItem, fetch_all
+    from app.phantom.store import save_articles
+    init_db()
+
+    def db_state() -> tuple:
+        db = SessionLocal()
+        try:
+            return {u for (u,) in db.query(PhArticle.url)}, {i for (i,) in db.query(PhProject.id)}
+        finally:
+            db.close()
+    known, before = db_state()
+    todo = [c for c in cands if c["url"] not in known][:limit]
+    items = [FeedItem(url=c["url"], title=c["title"] or c["url"], summary="", source=c["source"], feed="firehose", query="firehose",
+                      published_at=datetime.strptime(c["seen"], "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)) for c in todo]
+    fetched = await fetch_all(items, concurrency=WORKERS)
+    saved = save_articles(fetched)
+    print(f"fetched {len(fetched)} pages, {sum(a.text_kind == 'full' for a in fetched)} in full, {saved['new']} new", flush=True)
+    await extract_pending(100_000)
+    built = rebuild_projects()
+    after = db_state()[1]
+    return {"candidates": len(cands), "already_known": len(cands) - len([c for c in cands if c["url"] not in known]), "fetched": len(fetched),
+            "full_text": sum(a.text_kind == "full" for a in fetched), **{f"articles_{k}": v for k, v in saved.items()},
+            "projects_before": len(before), "projects_after": len(after), "new_project_ids": len(after - before), "mentions": built["mentions"]}
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", type=datetime.fromisoformat, help="first day, UTC, e.g. 2026-11-26")
     ap.add_argument("--days", type=int, default=7)
     ap.add_argument("--report", action="store_true", help="only rebuild the report")
+    ap.add_argument("--ingest", type=int, metavar="N", help="read up to N candidate links into the tracker")
     a = ap.parse_args()
+    if a.ingest:
+        print(json.dumps(asyncio.run(ingest(a.ingest, summarise(load())[1])), indent=2))
+        raise SystemExit
     if not a.report:
         if not a.start:
             ap.error("--start is required to scan")

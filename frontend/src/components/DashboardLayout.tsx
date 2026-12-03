@@ -6,6 +6,7 @@
 
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { DEMO } from '../services/phantom';
 import { colors, typography, spacing, radii, gradients } from '../styles/tokens';
 
 const NAV_ITEMS = [
@@ -110,7 +111,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div style={{ fontSize: typography.xs, color: colors.textMuted, marginBottom: spacing.sm }}>
             {user?.email}
           </div>
-          <button
+          {!DEMO && <button
             onClick={() => { logout(); navigate('/'); }}
             style={{
               width: '100%',
@@ -124,12 +125,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             }}
           >
             Sign Out
-          </button>
+          </button>}
         </div>
       </aside>
 
       {/* ─── Main Content ─── */}
       <main style={{ flex: 1, overflow: 'auto' }}>
+        {DEMO && (
+          <div role="note" style={{ margin: '0 auto 14px', maxWidth: 1280, padding: '8px 14px', borderRadius: radii.md, border: `1px solid ${colors.border}`, fontSize: 13, color: colors.textMuted }}>
+            Read-only demo with a fixed data snapshot. Hunts, questions and edits need the full app: <a href="https://github.com/rajmodi262/phantom-hunter" style={{ color: colors.secondary }}>source and setup</a>.
+          </div>
+        )}
         {children}
       </main>
     </div>

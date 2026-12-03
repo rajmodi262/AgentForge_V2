@@ -6,6 +6,9 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import * as api from '../services/api';
+import { DEMO } from '../services/phantom';
+
+const VISITOR: api.User = { id: 'demo', email: 'demo visitor', name: null, created_at: '' };
 
 interface AuthState {
   user: api.User | null;
@@ -21,12 +24,13 @@ interface AuthState {
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<api.User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<api.User | null>(DEMO ? VISITOR : null);
+  const [isLoading, setIsLoading] = useState(!DEMO);
   const [error, setError] = useState<string | null>(null);
 
   // Check for existing token on mount
   useEffect(() => {
+    if (DEMO) return;
     if (api.isAuthenticated()) {
       api.getMe()
         .then(setUser)

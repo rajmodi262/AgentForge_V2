@@ -10,6 +10,8 @@ import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import RealityGlobe, { type GlobeItem } from '../components/RealityGlobe';
 import { PhantomNav } from '../components/phantomUi';
+import Feedback from '../components/Feedback';
+import AutopilotCard from '../components/AutopilotCard';
 import { colors, radii, typography } from '../styles/tokens';
 import { phantom, lab, fmtMW, pct, scoreColor, STAGE_COLORS, GRID_COLORS, GRID_ORDER, WS_BASE, type PhProject, type PowerProject, type PowerHeadline, type Summary, type ChatAnswer, type Signal } from '../services/phantom';
 
@@ -55,6 +57,7 @@ export default function PhantomHunter() {
   const [q, setQ] = useState('');
   const [answer, setAnswer] = useState<ChatAnswer | null>(null);
   const [asking, setAsking] = useState(false);
+  const [asked, setAsked] = useState<string[]>([]);          // this conversation, so follow-ups work
   const [signals, setSignals] = useState<Signal[]>([]);
   const [alerts, setAlerts] = useState<{ project_id: string; project: string; kind: string; severity: string; message: string }[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
@@ -101,7 +104,7 @@ export default function PhantomHunter() {
   const ask = async () => {
     if (q.trim().length < 3) return;
     setAsking(true); setAnswer(null);
-    try { setAnswer(await phantom.ask(q)); } catch (e) { setAnswer({ answer: `Error: ${(e as Error).message}`, sources: [] }); }
+    try { setAnswer(await phantom.ask(q, asked)); setAsked((h) => [...h, q]); setQ(''); } catch (e) { setAnswer({ answer: `Error: ${(e as Error).message}`, sources: [] }); }
     setAsking(false);
   };
 
@@ -285,7 +288,13 @@ export default function PhantomHunter() {
             </div>
             {answer && (
               <div style={{ marginTop: 12, fontSize: 13.5, lineHeight: 1.6 }}>
-                <div>{answer.answer}</div>
+                {asked.length > 0 && (
+                  <div style={{ fontSize: 12, color: colors.textDim, marginBottom: 6 }}>
+                    {asked.slice(-3).join('  →  ')}{' '}
+                    <button onClick={() => { setAsked([]); setAnswer(null); }} style={{ background: 'none', border: 'none', color: colors.secondary, cursor: 'pointer', fontSize: 12 }}>new topic</button>
+                  </div>
+                )}
+                <div style={{ whiteSpace: 'pre-line' }}>{answer.answer}</div>
                 {answer.sources.length > 0 && (
                   <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
                     {answer.sources.map((s) => (
@@ -297,6 +306,7 @@ export default function PhantomHunter() {
                     ))}
                   </div>
                 )}
+                {asked.length > 0 && !answer.answer.startsWith('Error:') && <Feedback key={asked.length} kind="answer" subject={asked[asked.length - 1]} />}
               </div>
             )}
           </div>
@@ -307,6 +317,8 @@ export default function PhantomHunter() {
             </div>
           )}
         </div>
+
+        <AutopilotCard />
 
         {/* How it works */}
         <div style={{ ...card, marginBottom: 16 }}>

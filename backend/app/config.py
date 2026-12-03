@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     phantom_extract_model: str = "qwen2.5:3b"
     phantom_reason_model: str = ""  # empty → OLLAMA_MODEL
     phantom_auto_seed: bool = True  # fill empty Phantom tables from seed/phantom_seed.json.gz on startup
+    phantom_autopilot_hours: float = 0    # >0 → the server runs one autopilot session every N hours (autopilot.py)
     # Firecrawl scout (optional): search + full-text reading through api.firecrawl.dev
     firecrawl_api_key: str = ""
     phantom_search: str = "auto"          # auto → Firecrawl when a key is set, else free RSS feeds; or "firecrawl" | "feeds" | "both"
@@ -75,6 +76,7 @@ class Settings(BaseSettings):
 
     # CORS
     frontend_url: str = "http://localhost:5180"
+    allowed_hosts: str = "localhost,127.0.0.1,testserver"  # comma-separated; add the public host name when deployed
 
 
 

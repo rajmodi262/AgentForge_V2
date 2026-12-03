@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import Counter, defaultdict
-from typing import Optional
+from typing import Annotated, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from app.api.auth import get_current_user
 from app.database import get_db
 from app.models.db_models import User
-from app.phantom.models import PhAnomaly, PhArticle, PhEvidence, PhMention, PhProject, PhRun
+from app.phantom.models import PhAnomaly, PhArticle, PhEvidence, PhFeedback, PhMention, PhProject, PhRun
 from app.phantom.score import LAYERS
 
 router = APIRouter(prefix="/phantom", tags=["Phantom Hunter"])
@@ -327,12 +327,37 @@ async def debate(project_id: UUID, refresh: bool = False, db: Session = Depends(
 
 class AskBody(BaseModel):
     question: str = Field(..., min_length=3, max_length=500)
+    history: list[Annotated[str, Field(max_length=500)]] = Field(default_factory=list, max_length=3)  # earlier questions, oldest first
 
 
 @router.post("/ask")
 async def ask(body: AskBody, user: User = Depends(get_current_user)):
     from app.phantom.chat import ask as run_ask
-    return await run_ask(body.question)
+    return await run_ask(body.question, body.history)
+
+
+class FeedbackBody(BaseModel):
+    kind: str = Field(..., pattern="^(answer|project)$")
+    subject: str = Field(..., min_length=1, max_length=500)
+    useful: bool
+    note: Optional[str] = Field(None, max_length=1000)
+
+
+@router.post("/feedback")
+def feedback(body: FeedbackBody, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """Store one user's verdict on an answer or a project page."""
+    db.add(PhFeedback(**body.model_dump(), user_id=user.id))
+    db.commit()
+    return {"saved": True}
+
+
+@router.get("/feedback")
+def feedback_summary(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """How useful people find it, and what they said was wrong (newest first, no names)."""
+    rows = db.query(PhFeedback).order_by(PhFeedback.created_at.desc()).all()
+    return {k: {"total": len(r), "useful": sum(f.useful for f in r), "people": len({f.user_id for f in r}),
+                "notes": [{"subject": f.subject, "useful": f.useful, "note": f.note} for f in r if f.note][:50]}
+            for k in ("answer", "project") for r in [[f for f in rows if f.kind == k]]}
 
 
 class HuntBody(BaseModel):
@@ -365,6 +390,14 @@ async def investigate(project_id: UUID, background: BackgroundTasks, db: Session
     db.commit()
     background.add_task(run_investigation, str(run.id), str(project_id))
     return {"run_id": str(run.id), "websocket_url": f"/api/v1/ws/hunt-{run.id}"}
+
+
+@router.get("/autopilot")
+def autopilot_log(limit: int = Query(10, ge=1, le=50), db: Session = Depends(get_db)):
+    """Recent autopilot sessions: every decision, the agent's reason, and what came of it."""
+    rows = db.query(PhRun).filter(PhRun.region == "autopilot").order_by(PhRun.started_at.desc()).limit(limit).all()
+    return {"sessions": [{"id": str(r.id), "status": r.status, "stats": r.stats, "log": r.log,
+                          "started_at": r.started_at.isoformat() if r.started_at else None} for r in rows]}
 
 
 @router.get("/runs/{run_id}")

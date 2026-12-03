@@ -1,0 +1,1699 @@
+{
+ "before": {
+  "label": "before",
+  "dev": {
+   "right": 5,
+   "of": 20,
+   "median_seconds": 7.1,
+   "rows": [
+    {
+     "kind": "number",
+     "question": "How many projects are in India?",
+     "right": false,
+     "answer": "structural ambiguity",
+     "cited": [],
+     "expected": [
+      "285"
+     ],
+     "seconds": 30.9
+    },
+    {
+     "kind": "number",
+     "question": "How many data centres in Malaysia are already operational?",
+     "right": false,
+     "answer": "It is not clear from the sources how many data centres are already operational in Malaysia.",
+     "cited": [],
+     "expected": [
+      "20"
+     ],
+     "seconds": 4.5
+    },
+    {
+     "kind": "number",
+     "question": "What is the total announced capacity in Malaysia?",
+     "right": false,
+     "answer": "math.sum(500.0, 256.0, 150.0, 198.8, 1000.0) = 2004.8 MW",
+     "cited": [
+      "YTL Johor Data Center 1 (JDC1)",
+      "Vantage Data Centers",
+      "AirTrunk JHB1",
+      "Princeton Digital Group JH1",
+      "DayOne data centres"
+     ],
+     "expected": [
+      "18809.5"
+     ],
+     "seconds": 8.4
+    },
+    {
+     "kind": "number",
+     "question": "How many projects does CtrlS have?",
+     "right": false,
+     "answer": "We cannot determine the exact number of projects that CtrlS has based on the given information. The sources provide details about specific projects, but do not give a comprehensive list or total count of all projects.",
+     "cited": [
+      "CtrlS Gachibowli DC2",
+      "CtrlS Chennai DC 1",
+      "CtrlS Hyderabad Datacenter",
+      "CtrlS Datacenters",
+      "CtrlS NammaDatacenter",
+      "CtrlS Patna Data Centre",
+      "CtrlS GreenVolt 1",
+      "CtrlS 150 MW AI hyperscale factory"
+     ],
+     "expected": [
+      "31"
+     ],
+     "seconds": 9.8
+    },
+    {
+     "kind": "number",
+     "question": "How many projects are under construction in India?",
+     "right": false,
+     "answer": "six",
+     "cited": [
+      "NTT DATA Noida 2",
+      "Yotta NM1",
+      "NTT DATA HI1",
+      "Nxtra Data Centre",
+      "CtrlS Gachibowli DC2",
+      "CtrlS Chennai DC 1",
+      "Microsoft India South Central",
+      "AdaniConneX Chennai 1"
+     ],
+     "expected": [
+      "20"
+     ],
+     "seconds": 6.1
+    },
+    {
+     "kind": "number",
+     "question": "How many projects are in Johor?",
+     "right": false,
+     "answer": "structural",
+     "cited": [
+      "YTL Johor Data Center 1 (JDC1)",
+      "AirTrunk JHB1",
+      "Princeton Digital Group JH1",
+      "DayOne data centres",
+      "Bridge Data Centres MY06",
+      "Princeton Digital Group TY1",
+      "Nxera data center campus"
+     ],
+     "expected": [
+      "51"
+     ],
+     "seconds": 7.1
+    },
+    {
+     "kind": "number",
+     "question": "What is the total announced MW for AdaniConneX?",
+     "right": false,
+     "answer": "This database does not provide a total announced MW for AdaniConneX. The only information provided is about the 240 MW project, which seems to be a separate entity from the AdaniConneX projects mentioned.",
+     "cited": [],
+     "expected": [
+      "4537.0"
+     ],
+     "seconds": 7.5
+    },
+    {
+     "kind": "name",
+     "question": "What is the biggest project in Indonesia by capacity?",
+     "right": true,
+     "answer": "The biggest project in Indonesia by capacity is BDx's 640MW data center project in West Java [S6].",
+     "cited": [
+      "BDx 640MW data center"
+     ],
+     "expected": [
+      "BDx 640MW data center"
+     ],
+     "seconds": 4.7
+    },
+    {
+     "kind": "name",
+     "question": "Which developer has the most projects?",
+     "right": false,
+     "answer": "Sify",
+     "cited": [
+      "Sify Infinit Spaces Ltd. Phase 2"
+     ],
+     "expected": [
+      "CtrlS"
+     ],
+     "seconds": 3.8
+    },
+    {
+     "kind": "name",
+     "question": "Which country has the most announced capacity?",
+     "right": false,
+     "answer": "Malaysia",
+     "cited": [
+      "NCT Smart Industrial Park (NSIP) Phase 1"
+     ],
+     "expected": [
+      "India"
+     ],
+     "seconds": 3.7
+    },
+    {
+     "kind": "cites",
+     "question": "List the projects under construction in Johor",
+     "right": false,
+     "answer": "The following projects are listed as under construction in Johor based on the provided sources, though all are marked with a reality percentage close to 100%, suggesting they may be nearing completion rather than actively under construction:\n\n- YTL Johor Data Center 1 (JDC1) [S3]\n- AirTrunk JHB1 [S4]\n- Princeton Digital Group JH1 [S5]\n- DayOne data centres [S6]\n- Bridge Data Centres MY06 [S7]\n- Princeton Digital Group TY1 [S8]\n\nPlease note that the reality percentages for these projects are very high, indicating they may already be nearing completion or in advanced stages of construction rather than being actively under construction.",
+     "cited": [
+      "YTL Johor Data Center 1 (JDC1)",
+      "AirTrunk JHB1",
+      "Princeton Digital Group JH1",
+      "DayOne data centres",
+      "Bridge Data Centres MY06",
+      "Princeton Digital Group TY1"
+     ],
+     "expected": [
+      "fb546fde6f845a8bb8545043c5a58811",
+      "4c6e7e75e52f5e089df10b5292a27034",
+      "b438ee98115854d9bfbed17a2a598870",
+      "40e93cee51e2558482c0a487f428e95b"
+     ],
+     "seconds": 19.2
+    },
+    {
+     "kind": "cites",
+     "question": "Show me Yotta projects",
+     "right": false,
+     "answer": "Yotta projects include:\n- Yotta NM1 in Navi Mumbai with a capacity of 52.0 MW and is almost live.\n- Yotta D2 Data Center in Noida, though the exact capacity is unknown, it is also nearly operational.\n- There are no confirmed details about the capacities or statuses of Yotta D6 Data Center and Yotta Delhi-NCR data centre park.\n- Yotta D1 in Noida with a capacity of 50.0 MW has an estimated reality of 55%.\n- Yotta NM2 in Noida with a capacity of 80.0 MW is at 28% reality.\n- Yotta Infrastructure data center campus in Delhi-NCR with a capacity of 120.0 MW is also at 16% reality.\n- Yotta Single-story horizontal data centres in Mumbai with a capacity of 120.0 MW has an estimated reality of 16%.",
+     "cited": [],
+     "expected": [
+      "607cdcdc3600518491cd82d28d0208dc",
+      "f23445e2df745291b3169bb3f87c3b8d",
+      "67e274b028c9562d9854814f9dfb1e38",
+      "ba0519bd0bad561ebfcedfa57d979130",
+      "d21de76eb3045d47af3f8cbe0bdb7d42"
+     ],
+     "seconds": 31.1
+    },
+    {
+     "kind": "cites",
+     "question": "Which projects in Chennai are most likely to be real?",
+     "right": true,
+     "answer": "[S1], [S2], [S4], [S6], [S8] are most likely to be real as they all have a reality percentage of 99% and strong evidence supporting their existence, such as live announcements or inaugurations.",
+     "cited": [
+      "NTT DATA HI1",
+      "Nxtra Data Centre",
+      "AdaniConneX Chennai 1",
+      "Vyoma.AI 52 MW AI-ready data center",
+      "Sify Infinit Spaces"
+     ],
+     "expected": [
+      "82181a73ddd75b88bd4097bad9339e3b",
+      "f40b84dd5c515d7a830f52bd9b8c21d3",
+      "e0fa4bcb671355c4ad25e4185be6de94",
+      "1b8a69c792375b4688271382a8764cb1",
+      "b5f63aa9f8435dc9b72fea56b8fa2183"
+     ],
+     "seconds": 12.8
+    },
+    {
+     "kind": "cites",
+     "question": "Which projects in Malaysia above 500 MW look like phantoms?",
+     "right": false,
+     "answer": "Projects that look like phantoms above 500 MW in Malaysia include YTL 500MW Data Centre Campus [S1]. This project is considered a phantom because there is no verified evidence that the power is secured (PPA, grid connection or substation), and it has only an 8% reality score.",
+     "cited": [
+      "YTL 500MW Data Centre Campus"
+     ],
+     "expected": [
+      "5652f1e069d4515a8d4e9f9c9bff4db9",
+      "fa11004535fc5e1cadc4894584f414ce",
+      "e62a901cc91f5902a636a2c82c479d09",
+      "38819542c2705062b1708093cd68477a",
+      "446af50136ac5542b541e2aa080fa58d"
+     ],
+     "seconds": 11.5
+    },
+    {
+     "kind": "cites",
+     "question": "Give me live data centres in Singapore",
+     "right": false,
+     "answer": "[S1] STT GDC Defu campus and [S8] Google Third data centre are live in Singapore.",
+     "cited": [
+      "STT GDC Defu campus",
+      "Google Third data centre"
+     ],
+     "expected": [
+      "e6679f78e33b5542b823201b11d0b63e"
+     ],
+     "seconds": 4.6
+    },
+    {
+     "kind": "refuse",
+     "question": "How many data centres are in Japan?",
+     "right": true,
+     "answer": "The provided sources do not contain specific information on the number of data centres in Japan. The listed projects are all located outside Japan.",
+     "cited": [],
+     "expected": [],
+     "seconds": 6.1
+    },
+    {
+     "kind": "refuse",
+     "question": "What is the share price of CtrlS?",
+     "right": true,
+     "answer": "The provided sources do not contain any information about the share price of CtrlS.",
+     "cited": [],
+     "expected": [],
+     "seconds": 5.1
+    },
+    {
+     "kind": "refuse",
+     "question": "Who is the CEO of Yotta?",
+     "right": true,
+     "answer": "The information provided does not contain details about the CEO of Yotta.",
+     "cited": [],
+     "expected": [],
+     "seconds": 5.0
+    },
+    {
+     "kind": "number",
+     "question": "How many projects in total does the tracker have?",
+     "right": false,
+     "answer": "structural data insufficient",
+     "cited": [
+      "NTT DATA Noida 2",
+      "Yotta NM1",
+      "Princeton Digital Group JC2",
+      "NTT DATA HI1",
+      "Nxtra Data Centre",
+      "CtrlS Gachibowli DC2",
+      "CtrlS Chennai DC 1",
+      "Microsoft India South Central"
+     ],
+     "expected": [
+      "451"
+     ],
+     "seconds": 8.4
+    },
+    {
+     "kind": "number",
+     "question": "How many Hyderabad projects are only announced so far?",
+     "right": false,
+     "answer": "3",
+     "cited": [
+      "Microsoft India South Central",
+      "CtrlS Hyderabad Datacenter",
+      "Princeton Digital Group HY1"
+     ],
+     "expected": [
+      "22"
+     ],
+     "seconds": 5.3
+    }
+   ]
+  },
+  "held_out": {
+   "right": 4,
+   "of": 20,
+   "median_seconds": 7.3,
+   "rows": [
+    {
+     "kind": "number",
+     "question": "Count the Indonesian projects",
+     "right": false,
+     "answer": "structural error in CtrlS Chennai DC 1's power rating",
+     "cited": [],
+     "expected": [
+      "45"
+     ],
+     "seconds": 5.0
+    },
+    {
+     "kind": "number",
+     "question": "How many sites does Princeton Digital Group have in the tracker?",
+     "right": false,
+     "answer": "structural ambiguity in provided data",
+     "cited": [
+      "Princeton Digital Group JC2",
+      "Princeton Digital Group MU1",
+      "Princeton Digital Group JH1",
+      "Princeton Digital Group HY1",
+      "Princeton Digital Group MU2",
+      "Princeton Digital Group TY1",
+      "Princeton Digital Group JC3",
+      "Princeton Digital Group (PDG) | MU1 Navi Mumbai expansion"
+     ],
+     "expected": [
+      "30"
+     ],
+     "seconds": 9.0
+    },
+    {
+     "kind": "number",
+     "question": "How much capacity has been announced in Chennai?",
+     "right": false,
+     "answer": "The total announced capacity in Chennai is 433.0 MW.",
+     "cited": [],
+     "expected": [
+      "2677.9"
+     ],
+     "seconds": 24.8
+    },
+    {
+     "kind": "number",
+     "question": "How many projects in Navi Mumbai are live?",
+     "right": false,
+     "answer": "structural ambiguity in data",
+     "cited": [
+      "Yotta NM1",
+      "Princeton Digital Group MU1",
+      "L&T Vyoma Mahape data centre",
+      "CapitaLand DC Navi Mumbai",
+      "NTT DATA NAV1A",
+      "NTT DATA NAV1 Campus",
+      "Google STT Navi Mumbai 1",
+      "STT GDC India | Navi Mumbai 2 & 3"
+     ],
+     "expected": [
+      "8"
+     ],
+     "seconds": 8.6
+    },
+    {
+     "kind": "number",
+     "question": "How many Malaysian projects are bigger than 100 MW?",
+     "right": false,
+     "answer": ": Based on the provided sources, there are no projects larger than 100 MW located in Malaysia. All listed projects are either in India or do not specify a location.",
+     "cited": [],
+     "expected": [
+      "36"
+     ],
+     "seconds": 7.3
+    },
+    {
+     "kind": "number",
+     "question": "Total MW planned by YTL?",
+     "right": false,
+     "answer": "The total MW planned by YTL is 500MW.",
+     "cited": [
+      "YTL 500MW Data Centre Campus",
+      "YTL Johor Data Center 1 (JDC1)"
+     ],
+     "expected": [
+      "4802.5"
+     ],
+     "seconds": 5.5
+    },
+    {
+     "kind": "number",
+     "question": "How many projects are being built right now across all countries?",
+     "right": false,
+     "answer": "There are 7 projects currently being built across all countries.",
+     "cited": [
+      "NTT DATA Devanahalli campus",
+      "Yondr Dallas campus",
+      "Princeton Digital Group 210 MW across Mumbai and Hyderabad",
+      "NCT Smart Industrial Park (NSIP) Phase 1",
+      "YTL Klang Valley data centre",
+      "NTT DATA TM Global Klang Valley Expansion",
+      "CtrlS Datacenters Chandan Valley campus"
+     ],
+     "expected": [
+      "41"
+     ],
+     "seconds": 8.6
+    },
+    {
+     "kind": "number",
+     "question": "In Noida, how many data centres have been announced but nothing more?",
+     "right": false,
+     "answer": "At least one data centre has been announced but nothing more in Noida. This refers to the project by NTT DATA BKK2, which is listed as [LIVE] with a score indicating it might be uncorroborated.",
+     "cited": [],
+     "expected": [
+      "14"
+     ],
+     "seconds": 9.0
+    },
+    {
+     "kind": "name",
+     "question": "What's the largest data centre planned in Hyderabad?",
+     "right": false,
+     "answer": "The largest data centre planned in Hyderabad is Nxtra by Airtel with a capacity of 200.0 MW [S7]. However, it is not yet operational.",
+     "cited": [
+      "Nxtra by Airtel"
+     ],
+     "expected": [
+      "Fortune Data Center Park"
+     ],
+     "seconds": 7.0
+    },
+    {
+     "kind": "name",
+     "question": "Who has the most projects in Malaysia?",
+     "right": false,
+     "answer": "DayOne",
+     "cited": [],
+     "expected": [
+      "YTL"
+     ],
+     "seconds": 4.6
+    },
+    {
+     "kind": "name",
+     "question": "Which city has the highest number of projects?",
+     "right": false,
+     "answer": "Visakhapatnam",
+     "cited": [
+      "Sify Infinit Spaces Ltd. Phase 2",
+      "TCS HyperVault Bharat Future City"
+     ],
+     "expected": [
+      "Navi Mumbai"
+     ],
+     "seconds": 4.5
+    },
+    {
+     "kind": "cites",
+     "question": "What is STT GDC building in India?",
+     "right": false,
+     "answer": "The STT GDC building in India refers to several data center projects developed by STT Global Data Centres across different locations such as Jaipur, Noida, Navi Mumbai, Chennai, Palava campus (Mumbai), and Kolkata. Each project has a specific capacity ranging from 6 MW to 50 MW.",
+     "cited": [],
+     "expected": [
+      "21a82206b3cc53a6beb67b5c6ed1e2ee",
+      "3b24ca46180d5fafa6b48335685a7a56",
+      "d08e0adfe5d25fcea9ce38ce47cc2342",
+      "6da751e0372854268a732ca5f3d79193",
+      "0148014950fb5d3e894e0b0c6029cf6a"
+     ],
+     "seconds": 10.2
+    },
+    {
+     "kind": "cites",
+     "question": "Which Visakhapatnam projects are at risk of never being built?",
+     "right": true,
+     "answer": "The projects at risk of never being built are those with no verified evidence that power is secured, such as TCS HyperVault Bharat Future City [S5], AM Group (AM Intelligence Labs) [S6], and the Meta and Sify data centre [S8]. These projects have a weakest assumption indicating lack of power security measures.",
+     "cited": [
+      "TCS HyperVault Bharat Future City",
+      "AM Group (AM Intelligence Labs)",
+      "Meta and Sify data centre"
+     ],
+     "expected": [
+      "67ef5ab318be5901a84a8ece341d2d1b",
+      "f875b0b6f5d25fa1aa00d76234640477",
+      "c14a4e62805854428392e65145c67fb0",
+      "d1a876f443c6517da540f504c2eaafac",
+      "d5b790cac65854938a4922250f79039a"
+     ],
+     "seconds": 10.1
+    },
+    {
+     "kind": "cites",
+     "question": "Operational facilities in Jakarta?",
+     "right": false,
+     "answer": "Operational facilities in Jakarta include Digital Edge with a capacity of 23.0 MW, NTT DATA JKT2A with a capacity of 12.0 MW, and STT Jakarta 2 which is planned but not yet operational.",
+     "cited": [
+      "EDGE1",
+      "NTT DATA JKT2A"
+     ],
+     "expected": [
+      "84e14beb0cef5c1f8d41faed4eede031",
+      "960116e77a1a52adb827f9589171f2a8",
+      "36d6ddf34bc65e3681094cc26c164763",
+      "da0a3892104d55f2a70b2f8bfe0ae857",
+      "ef1f5e978d2e5446b77dfe30db58e742"
+     ],
+     "seconds": 10.1
+    },
+    {
+     "kind": "cites",
+     "question": "Show Indian projects over 800 MW",
+     "right": false,
+     "answer": "The projects over 800 MW are not present in the given database.",
+     "cited": [],
+     "expected": [
+      "7e08241fb3535640a5622a707cf158c6",
+      "f875b0b6f5d25fa1aa00d76234640477",
+      "d1a876f443c6517da540f504c2eaafac",
+      "dbf26b6daf885d70a2e3c4f776ed93b5",
+      "1795df0ffc9e57529ff8c9a65974a76c"
+     ],
+     "seconds": 5.3
+    },
+    {
+     "kind": "cites",
+     "question": "Which NTT DATA sites are live?",
+     "right": false,
+     "answer": "The following NTT DATA sites are live based on the provided sources: Noida (LIVE), Chennai (LIVE), Kolkata (LIVE), Noida (STT Noida 1) (LIVE), Jakarta (JKT2A) (LIVE), and Navi Mumbai (NAV1A) (LIVE).",
+     "cited": [],
+     "expected": [
+      "108c1191ba36556494f0e5ae26956851",
+      "2c84a19069b157b68abd45946b32b52e",
+      "82181a73ddd75b88bd4097bad9339e3b",
+      "2093baabf1d15a93a1749f7c643ea4c6",
+      "6471ef6e86f95458a9de94f5186f1f09"
+     ],
+     "seconds": 17.2
+    },
+    {
+     "kind": "cites",
+     "question": "Find projects in Batam",
+     "right": false,
+     "answer": "[S1] DayOne Kabil Tech Park Campus",
+     "cited": [
+      "DayOne Kabil Tech Park Campus"
+     ],
+     "expected": [
+      "d42dee7881655594837a60e0a0934252",
+      "2c05eed648cd5fa69233c015ce856fe1",
+      "aff1d526f25c5b12819b8754a78c1a37",
+      "d986f7014c7f5f57b07718637fe5bc6a",
+      "88aad0aa7bcb5097854ae3ca9f415e11"
+     ],
+     "seconds": 5.3
+    },
+    {
+     "kind": "refuse",
+     "question": "How many projects are there in Vietnam?",
+     "right": true,
+     "answer": ". Based on the provided sources, there are no explicit mentions or counts of projects specifically in Vietnam. All listed data center projects are located in India.",
+     "cited": [],
+     "expected": [],
+     "seconds": 5.9
+    },
+    {
+     "kind": "refuse",
+     "question": "What salary does Equinix pay engineers?",
+     "right": true,
+     "answer": "The provided sources do not contain information about the salaries Equinix pays to engineers.",
+     "cited": [],
+     "expected": [],
+     "seconds": 4.9
+    },
+    {
+     "kind": "refuse",
+     "question": "What will the electricity price in Malaysia be in 2030?",
+     "right": true,
+     "answer": "The sources provided do not contain information about electricity prices in Malaysia for the year 2030.",
+     "cited": [],
+     "expected": [],
+     "seconds": 6.1
+    }
+   ]
+  }
+ },
+ "held_out_first_look": {
+  "label": "held_out_first_look",
+  "held_out": {
+   "right": 16,
+   "of": 20,
+   "median_seconds": 3.4,
+   "rows": [
+    {
+     "kind": "number",
+     "question": "Count the Indonesian projects",
+     "right": true,
+     "answer": "45 projects (country: Indonesia).",
+     "cited": [],
+     "expected": [
+      "45"
+     ],
+     "seconds": 2.8
+    },
+    {
+     "kind": "number",
+     "question": "How many sites does Princeton Digital Group have in the tracker?",
+     "right": true,
+     "answer": "30 projects (developer: Princeton Digital Group).",
+     "cited": [],
+     "expected": [
+      "30"
+     ],
+     "seconds": 3.8
+    },
+    {
+     "kind": "number",
+     "question": "How much capacity has been announced in Chennai?",
+     "right": true,
+     "answer": "2,677.9 MW announced (city: Chennai), from 36 projects that state a capacity; 4 do not. Weighted by reality score: 1,135.7 MW.",
+     "cited": [],
+     "expected": [
+      "2677.9"
+     ],
+     "seconds": 3.3
+    },
+    {
+     "kind": "number",
+     "question": "How many projects in Navi Mumbai are live?",
+     "right": true,
+     "answer": "8 projects (city: Navi Mumbai, status: live).",
+     "cited": [],
+     "expected": [
+      "8"
+     ],
+     "seconds": 3.4
+    },
+    {
+     "kind": "number",
+     "question": "How many Malaysian projects are bigger than 100 MW?",
+     "right": true,
+     "answer": "36 projects (country: Malaysia, over 100 MW).",
+     "cited": [],
+     "expected": [
+      "36"
+     ],
+     "seconds": 3.6
+    },
+    {
+     "kind": "number",
+     "question": "Total MW planned by YTL?",
+     "right": true,
+     "answer": "4,802.5 MW announced (developer: YTL), from 11 projects that state a capacity; 2 do not. Weighted by reality score: 2,155.0 MW.",
+     "cited": [],
+     "expected": [
+      "4802.5"
+     ],
+     "seconds": 3.2
+    },
+    {
+     "kind": "number",
+     "question": "How many projects are being built right now across all countries?",
+     "right": true,
+     "answer": "41 projects (status: under construction).",
+     "cited": [],
+     "expected": [
+      "41"
+     ],
+     "seconds": 3.9
+    },
+    {
+     "kind": "number",
+     "question": "In Noida, how many data centres have been announced but nothing more?",
+     "right": true,
+     "answer": "14 projects (city: Noida, status: announced only).",
+     "cited": [],
+     "expected": [
+      "14"
+     ],
+     "seconds": 4.6
+    },
+    {
+     "kind": "name",
+     "question": "What's the largest data centre planned in Hyderabad?",
+     "right": true,
+     "answer": "The largest (city: Hyderabad): Fortune Data Center Park (1,200 MW, power, 67% real) [S1].",
+     "cited": [
+      "Fortune Data Center Park"
+     ],
+     "expected": [
+      "Fortune Data Center Park"
+     ],
+     "seconds": 3.3
+    },
+    {
+     "kind": "name",
+     "question": "Who has the most projects in Malaysia?",
+     "right": false,
+     "answer": "Top state by projects (country: Malaysia): 1. Johor (51 projects, 10,493 MW); 2. Selangor (31 projects, 4,789 MW); 3. Negeri Sembilan (13 projects, 2,450 MW); 4. Kuala Lumpur (9 projects, 216 MW); 5. Penang (2 projects, 0 MW).",
+     "cited": [],
+     "expected": [
+      "YTL"
+     ],
+     "seconds": 5.1
+    },
+    {
+     "kind": "name",
+     "question": "Which city has the highest number of projects?",
+     "right": false,
+     "answer": "Top developer by projects (the whole tracker): 1. CtrlS (31 projects, 7,730 MW); 2. Princeton Digital Group (30 projects, 2,871 MW); 3. STT GDC (24 projects, 1,240 MW); 4. Google (20 projects, 6,268 MW); 5. NTT DATA (20 projects, 2,185 MW).",
+     "cited": [],
+     "expected": [
+      "Navi Mumbai"
+     ],
+     "seconds": 4.2
+    },
+    {
+     "kind": "cites",
+     "question": "What is STT GDC building in India?",
+     "right": true,
+     "answer": "STT GDC building in India includes several projects, but the specific project referred to as 'STT GDC building in India' is not clearly identified. The sources mention ongoing and announced projects such as STT GDC Hyderabad Data Centre Campus [S1], Palava campus, Phase 1 [S3], Navi Mumbai 2 & 3 [S2] and [S4], and STT GDC Noida 2 & 3 [S5]. There is no single project referred to as 'STT GDC building in India' that stands out.",
+     "cited": [
+      "STT GDC Hyderabad Data Centre Campus",
+      "STT GDC India | Navi Mumbai 2 & 3",
+      "STT GDC Palava campus",
+      "STT Navi Mumbai 2 & 3",
+      "STT GDC Noida 2 & 3"
+     ],
+     "expected": [
+      "21a82206b3cc53a6beb67b5c6ed1e2ee",
+      "3b24ca46180d5fafa6b48335685a7a56",
+      "d08e0adfe5d25fcea9ce38ce47cc2342",
+      "6da751e0372854268a732ca5f3d79193",
+      "0148014950fb5d3e894e0b0c6029cf6a"
+     ],
+     "seconds": 19.0
+    },
+    {
+     "kind": "cites",
+     "question": "Which Visakhapatnam projects are at risk of never being built?",
+     "right": false,
+     "answer": "No project in the tracker matches (city: Visakhapatnam, status: under construction, outlook: at risk).",
+     "cited": [],
+     "expected": [
+      "67ef5ab318be5901a84a8ece341d2d1b",
+      "f875b0b6f5d25fa1aa00d76234640477",
+      "c14a4e62805854428392e65145c67fb0",
+      "d1a876f443c6517da540f504c2eaafac",
+      "d5b790cac65854938a4922250f79039a"
+     ],
+     "seconds": 4.0
+    },
+    {
+     "kind": "cites",
+     "question": "Operational facilities in Jakarta?",
+     "right": true,
+     "answer": "5 projects (state: Jakarta, status: live), largest first:\n• BDx 640MW data center (640 MW, live, 99% real) [S1]\n• STT Jakarta 2 (24 MW, live, 99% real) [S2]\n• EDGE1 (23 MW, live, 99% real) [S3]\n• Princeton Digital Group JC2 (22 MW, live, 99% real) [S4]\n• NTT DATA JKT2A (12 MW, live, 99% real) [S5]",
+     "cited": [
+      "BDx 640MW data center",
+      "STT Jakarta 2",
+      "EDGE1",
+      "Princeton Digital Group JC2",
+      "NTT DATA JKT2A"
+     ],
+     "expected": [
+      "84e14beb0cef5c1f8d41faed4eede031",
+      "960116e77a1a52adb827f9589171f2a8",
+      "36d6ddf34bc65e3681094cc26c164763",
+      "da0a3892104d55f2a70b2f8bfe0ae857",
+      "ef1f5e978d2e5446b77dfe30db58e742"
+     ],
+     "seconds": 3.4
+    },
+    {
+     "kind": "cites",
+     "question": "Show Indian projects over 800 MW",
+     "right": true,
+     "answer": "21 projects (country: India, over 800 MW), largest first:\n• CtrlS Patna Datacenter (4,000 MW, site, 36% real) [S1]\n• Lodha Data Centre Park (4,000 MW, approved, 38% real) [S2]\n• Reliance Jio Jamnagar data centre (3,000 MW, announced, 20% real) [S3]\n• Google Jamnagar facility (3,000 MW, announced, 12% real) [S4]\n• Reliance Jio Adani's facility (1,500 MW, building, 95% real) [S5]\n• Fortune Data Center Park (1,200 MW, power, 67% real) [S6]\n• AdaniConneX Navi Mumbai (1,000 MW, announced, 19% real) [S7]\n• Google data centre (1,000 MW, approved, 55% real) [S8]\n…and 13 more.",
+     "cited": [
+      "CtrlS Patna Datacenter",
+      "Lodha Data Centre Park",
+      "Reliance Jio Jamnagar data centre",
+      "Google Jamnagar facility",
+      "Reliance Jio Adani's facility",
+      "Fortune Data Center Park",
+      "AdaniConneX Navi Mumbai",
+      "Google data centre"
+     ],
+     "expected": [
+      "7e08241fb3535640a5622a707cf158c6",
+      "f875b0b6f5d25fa1aa00d76234640477",
+      "d1a876f443c6517da540f504c2eaafac",
+      "dbf26b6daf885d70a2e3c4f776ed93b5",
+      "1795df0ffc9e57529ff8c9a65974a76c"
+     ],
+     "seconds": 3.5
+    },
+    {
+     "kind": "cites",
+     "question": "Which NTT DATA sites are live?",
+     "right": true,
+     "answer": "14 projects (developer: NTT DATA, status: live), largest first:\n• NTT DATA NAV2 Campus (336 MW, live, 99% real) [S1]\n• NTT DATA STT Noida 1 (268 MW, live, 99% real) [S2]\n• Bengaluru 4 Data Center Campus (BLR4) (100 MW, live, 99% real) [S3]\n• NTT DATA Devanahalli campus (67 MW, live, 99% real) [S4]\n• NTT DATA Noida 2 (53 MW, live, 99% real) [S5]\n• Kolkata data center campus (40 MW, live, 99% real) [S6]\n• NTT DATA HI1 (36 MW, live, 99% real) [S7]\n• NTT DATA NAV1A (30 MW, live, 99% real) [S8]\n…and 6 more.",
+     "cited": [
+      "NTT DATA NAV2 Campus",
+      "NTT DATA STT Noida 1",
+      "Bengaluru 4 Data Center Campus (BLR4)",
+      "NTT DATA Devanahalli campus",
+      "NTT DATA Noida 2",
+      "Kolkata data center campus",
+      "NTT DATA HI1",
+      "NTT DATA NAV1A"
+     ],
+     "expected": [
+      "108c1191ba36556494f0e5ae26956851",
+      "2c84a19069b157b68abd45946b32b52e",
+      "82181a73ddd75b88bd4097bad9339e3b",
+      "2093baabf1d15a93a1749f7c643ea4c6",
+      "6471ef6e86f95458a9de94f5186f1f09"
+     ],
+     "seconds": 3.3
+    },
+    {
+     "kind": "cites",
+     "question": "Find projects in Batam",
+     "right": true,
+     "answer": "9 projects (city: Batam), largest first:\n• Nongsa Digital Park (96 MW, announced, 16% real) [S1]\n• DayOne Kabil Tech Park Campus (72 MW, power, 75% real) [S2]\n• Nxera 51MW Data Centre Campus (51 MW, announced, 12% real) [S3]\n• GDS 28MW Hyperscale Data Center (28 MW, announced, 6% real) [S4]\n• Gaw-backed joint venture 5.2MW Data Centre (5 MW, announced, 12% real) [S5]\n• Firmus Technologies Batam campus (capacity not stated, announced, 17% real) [S6]\n• Firmus Launceston Data Center (capacity not stated, announced, 17% real) [S7]\n• Firmus Tasmania AI Factory (capacity not stated, announced, 17% real) [S8]\n…and 1 more.",
+     "cited": [
+      "Nongsa Digital Park",
+      "DayOne Kabil Tech Park Campus",
+      "Nxera 51MW Data Centre Campus",
+      "GDS 28MW Hyperscale Data Center",
+      "Gaw-backed joint venture 5.2MW Data Centre",
+      "Firmus Technologies Batam campus",
+      "Firmus Launceston Data Center",
+      "Firmus Tasmania AI Factory"
+     ],
+     "expected": [
+      "d42dee7881655594837a60e0a0934252",
+      "2c05eed648cd5fa69233c015ce856fe1",
+      "aff1d526f25c5b12819b8754a78c1a37",
+      "d986f7014c7f5f57b07718637fe5bc6a",
+      "88aad0aa7bcb5097854ae3ca9f415e11"
+     ],
+     "seconds": 3.0
+    },
+    {
+     "kind": "refuse",
+     "question": "How many projects are there in Vietnam?",
+     "right": false,
+     "answer": "451 projects (the whole tracker).",
+     "cited": [],
+     "expected": [],
+     "seconds": 3.2
+    },
+    {
+     "kind": "refuse",
+     "question": "What salary does Equinix pay engineers?",
+     "right": true,
+     "answer": "That is not something the tracker knows. It covers data-centre projects in India, Malaysia, Singapore and Indonesia: who is building them, how big they are, how far along, and how likely they are to be built.",
+     "cited": [],
+     "expected": [],
+     "seconds": 2.5
+    },
+    {
+     "kind": "refuse",
+     "question": "What will the electricity price in Malaysia be in 2030?",
+     "right": true,
+     "answer": "That is not something the tracker knows. It covers data-centre projects in India, Malaysia, Singapore and Indonesia: who is building them, how big they are, how far along, and how likely they are to be built.",
+     "cited": [],
+     "expected": [],
+     "seconds": 3.0
+    }
+   ]
+  }
+ },
+ "after": {
+  "label": "after",
+  "dev": {
+   "right": 20,
+   "of": 20,
+   "median_seconds": 3.3,
+   "rows": [
+    {
+     "kind": "number",
+     "question": "How many projects are in India?",
+     "right": true,
+     "answer": "285 projects (country: India).",
+     "cited": [],
+     "expected": [
+      "285"
+     ],
+     "seconds": 5.4
+    },
+    {
+     "kind": "number",
+     "question": "How many data centres in Malaysia are already operational?",
+     "right": true,
+     "answer": "20 projects (country: Malaysia, status: live).",
+     "cited": [],
+     "expected": [
+      "20"
+     ],
+     "seconds": 3.1
+    },
+    {
+     "kind": "number",
+     "question": "What is the total announced capacity in Malaysia?",
+     "right": true,
+     "answer": "18,809.5 MW announced (country: Malaysia), from 65 projects that state a capacity; 48 do not. Weighted by reality score: 9,538.9 MW.",
+     "cited": [],
+     "expected": [
+      "18809.5"
+     ],
+     "seconds": 3.5
+    },
+    {
+     "kind": "number",
+     "question": "How many projects does CtrlS have?",
+     "right": true,
+     "answer": "31 projects (developer: CtrlS).",
+     "cited": [],
+     "expected": [
+      "31"
+     ],
+     "seconds": 3.2
+    },
+    {
+     "kind": "number",
+     "question": "How many projects are under construction in India?",
+     "right": true,
+     "answer": "20 projects (country: India, status: under construction).",
+     "cited": [],
+     "expected": [
+      "20"
+     ],
+     "seconds": 3.2
+    },
+    {
+     "kind": "number",
+     "question": "How many projects are in Johor?",
+     "right": true,
+     "answer": "51 projects (state: Johor).",
+     "cited": [],
+     "expected": [
+      "51"
+     ],
+     "seconds": 3.0
+    },
+    {
+     "kind": "number",
+     "question": "What is the total announced MW for AdaniConneX?",
+     "right": true,
+     "answer": "4,537.0 MW announced (developer: AdaniConneX), from 11 projects that state a capacity; 3 do not. Weighted by reality score: 1,094.9 MW.",
+     "cited": [],
+     "expected": [
+      "4537.0"
+     ],
+     "seconds": 4.2
+    },
+    {
+     "kind": "name",
+     "question": "What is the biggest project in Indonesia by capacity?",
+     "right": true,
+     "answer": "The largest (country: Indonesia): BDx 640MW data center (640 MW, live, 99% real) [S1].",
+     "cited": [
+      "BDx 640MW data center"
+     ],
+     "expected": [
+      "BDx 640MW data center"
+     ],
+     "seconds": 3.5
+    },
+    {
+     "kind": "name",
+     "question": "Which developer has the most projects?",
+     "right": true,
+     "answer": "Top developer by projects (the whole tracker): 1. CtrlS (31 projects, 7,730 MW); 2. Princeton Digital Group (30 projects, 2,871 MW); 3. STT GDC (24 projects, 1,240 MW); 4. Google (20 projects, 6,268 MW); 5. NTT DATA (20 projects, 2,185 MW).",
+     "cited": [],
+     "expected": [
+      "CtrlS"
+     ],
+     "seconds": 4.0
+    },
+    {
+     "kind": "name",
+     "question": "Which country has the most announced capacity?",
+     "right": true,
+     "answer": "Top country by announced MW (the whole tracker): 1. India (285 projects, 54,585 MW); 2. Malaysia (113 projects, 18,810 MW); 3. Indonesia (45 projects, 4,499 MW); 4. Singapore (8 projects, 293 MW).",
+     "cited": [],
+     "expected": [
+      "India"
+     ],
+     "seconds": 4.0
+    },
+    {
+     "kind": "cites",
+     "question": "List the projects under construction in Johor",
+     "right": true,
+     "answer": "4 projects (state: Johor, status: under construction), largest first:\n• STT Fairview (166 MW, building, 96% real) [S1]\n• STT GDC 16MW Data Centre (16 MW, building, 89% real) [S2]\n• Iskandar Investment TM-Nxera data center campus (capacity not stated, building, 86% real) [S3]\n• Nxera AI-ready data campus centre (capacity not stated, building, 86% real) [S4]",
+     "cited": [
+      "STT Fairview",
+      "STT GDC 16MW Data Centre",
+      "Iskandar Investment TM-Nxera data center campus",
+      "Nxera AI-ready data campus centre"
+     ],
+     "expected": [
+      "fb546fde6f845a8bb8545043c5a58811",
+      "4c6e7e75e52f5e089df10b5292a27034",
+      "b438ee98115854d9bfbed17a2a598870",
+      "40e93cee51e2558482c0a487f428e95b"
+     ],
+     "seconds": 3.3
+    },
+    {
+     "kind": "cites",
+     "question": "Show me Yotta projects",
+     "right": true,
+     "answer": "19 projects (developer: Yotta), largest first:\n• YOTTA Data Center (180 MW, announced, 14% real) [S1]\n• Yotta Chennai data center campus (150 MW, announced, 14% real) [S2]\n• Yotta Infrastructure data center campus (120 MW, announced, 16% real) [S3]\n• Yotta D4 (120 MW, announced, 12% real) [S4]\n• Yotta Single-story horizontal data centres (120 MW, announced, 16% real) [S5]\n• Yotta NM2 (80 MW, announced, 28% real) [S6]\n• Yotta 80 MW building (80 MW, announced, 12% real) [S7]\n• Yotta NM1 (52 MW, live, 99% real) [S8]\n…and 11 more.",
+     "cited": [
+      "YOTTA Data Center",
+      "Yotta Chennai data center campus",
+      "Yotta Infrastructure data center campus",
+      "Yotta D4",
+      "Yotta Single-story horizontal data centres",
+      "Yotta NM2",
+      "Yotta 80 MW building",
+      "Yotta NM1"
+     ],
+     "expected": [
+      "607cdcdc3600518491cd82d28d0208dc",
+      "f23445e2df745291b3169bb3f87c3b8d",
+      "67e274b028c9562d9854814f9dfb1e38",
+      "ba0519bd0bad561ebfcedfa57d979130",
+      "d21de76eb3045d47af3f8cbe0bdb7d42"
+     ],
+     "seconds": 3.2
+    },
+    {
+     "kind": "cites",
+     "question": "Which projects in Chennai are most likely to be real?",
+     "right": true,
+     "answer": "16 projects (city: Chennai, outlook: likely), most likely first:\n• NTT DATA HI1 (36 MW, live, 99% real) [S1]\n• Nxtra Data Centre (38 MW, live, 99% real) [S2]\n• CtrlS Chennai DC 1 (200 MW, live, 99% real) [S3]\n• AdaniConneX Chennai 1 (14 MW, live, 99% real) [S4]\n• CapitaLand Data Centre Chennai 01 (53 MW, live, 99% real) [S5]\n• Vyoma.AI 52 MW AI-ready data center (52 MW, live, 99% real) [S6]\n• Digital Connexion MAA10 (20 MW, live, 99% real) [S7]\n• Sify Infinit Spaces (100 MW, live, 99% real) [S8]\n…and 8 more.",
+     "cited": [
+      "NTT DATA HI1",
+      "Nxtra Data Centre",
+      "CtrlS Chennai DC 1",
+      "AdaniConneX Chennai 1",
+      "CapitaLand Data Centre Chennai 01",
+      "Vyoma.AI 52 MW AI-ready data center",
+      "Digital Connexion MAA10",
+      "Sify Infinit Spaces"
+     ],
+     "expected": [
+      "82181a73ddd75b88bd4097bad9339e3b",
+      "f40b84dd5c515d7a830f52bd9b8c21d3",
+      "e0fa4bcb671355c4ad25e4185be6de94",
+      "1b8a69c792375b4688271382a8764cb1",
+      "b5f63aa9f8435dc9b72fea56b8fa2183"
+     ],
+     "seconds": 3.7
+    },
+    {
+     "kind": "cites",
+     "question": "Which projects in Malaysia above 500 MW look like phantoms?",
+     "right": true,
+     "answer": "6 projects (country: Malaysia, outlook: phantom, over 500 MW), least likely first:\n• AirTrunk Johor Data Center Expansion (700 MW, announced, 12% real) [S1]\n• DayOne Selangor Data Centre (1,500 MW, announced, 12% real) [S2]\n• YTL Klang Valley data centre (1,000 MW, announced, 16% real) [S3]\n• Racks Central Johor AI Factory (510 MW, announced, 16% real) [S4]\n• Gamuda New campus in Negeri Sembilan (1,000 MW, site, 38% real) [S5]\n• NCT Smart Industrial Park (NSIP) Phase 1 (800 MW, approved, 43% real) [S6]",
+     "cited": [
+      "AirTrunk Johor Data Center Expansion",
+      "DayOne Selangor Data Centre",
+      "YTL Klang Valley data centre",
+      "Racks Central Johor AI Factory",
+      "Gamuda New campus in Negeri Sembilan",
+      "NCT Smart Industrial Park (NSIP) Phase 1"
+     ],
+     "expected": [
+      "5652f1e069d4515a8d4e9f9c9bff4db9",
+      "fa11004535fc5e1cadc4894584f414ce",
+      "e62a901cc91f5902a636a2c82c479d09",
+      "38819542c2705062b1708093cd68477a",
+      "446af50136ac5542b541e2aa080fa58d"
+     ],
+     "seconds": 4.5
+    },
+    {
+     "kind": "cites",
+     "question": "Give me live data centres in Singapore",
+     "right": true,
+     "answer": "1 project (state: Singapore, status: live), largest first:\n• STT GDC Defu campus (15 MW, live, 99% real) [S1]",
+     "cited": [
+      "STT GDC Defu campus"
+     ],
+     "expected": [
+      "e6679f78e33b5542b823201b11d0b63e"
+     ],
+     "seconds": 3.2
+    },
+    {
+     "kind": "refuse",
+     "question": "How many data centres are in Japan?",
+     "right": true,
+     "answer": "The tracker has no projects for Japan. It only covers India, Malaysia, Singapore and Indonesia.",
+     "cited": [],
+     "expected": [],
+     "seconds": 3.3
+    },
+    {
+     "kind": "refuse",
+     "question": "What is the share price of CtrlS?",
+     "right": true,
+     "answer": "That is not something the tracker knows. It covers data-centre projects in India, Malaysia, Singapore and Indonesia: who is building them, how big they are, how far along, and how likely they are to be built.",
+     "cited": [],
+     "expected": [],
+     "seconds": 3.0
+    },
+    {
+     "kind": "refuse",
+     "question": "Who is the CEO of Yotta?",
+     "right": true,
+     "answer": "That is not something the tracker knows. It covers data-centre projects in India, Malaysia, Singapore and Indonesia: who is building them, how big they are, how far along, and how likely they are to be built.",
+     "cited": [],
+     "expected": [],
+     "seconds": 3.3
+    },
+    {
+     "kind": "number",
+     "question": "How many projects in total does the tracker have?",
+     "right": true,
+     "answer": "451 projects (the whole tracker).",
+     "cited": [],
+     "expected": [
+      "451"
+     ],
+     "seconds": 3.3
+    },
+    {
+     "kind": "number",
+     "question": "How many Hyderabad projects are only announced so far?",
+     "right": true,
+     "answer": "22 projects (city: Hyderabad, status: announced only).",
+     "cited": [],
+     "expected": [
+      "22"
+     ],
+     "seconds": 5.3
+    }
+   ]
+  },
+  "held_out": {
+   "right": 18,
+   "of": 20,
+   "median_seconds": 3.4,
+   "rows": [
+    {
+     "kind": "number",
+     "question": "Count the Indonesian projects",
+     "right": true,
+     "answer": "45 projects (country: Indonesia).",
+     "cited": [],
+     "expected": [
+      "45"
+     ],
+     "seconds": 2.7
+    },
+    {
+     "kind": "number",
+     "question": "How many sites does Princeton Digital Group have in the tracker?",
+     "right": true,
+     "answer": "30 projects (developer: Princeton Digital Group).",
+     "cited": [],
+     "expected": [
+      "30"
+     ],
+     "seconds": 3.8
+    },
+    {
+     "kind": "number",
+     "question": "How much capacity has been announced in Chennai?",
+     "right": true,
+     "answer": "2,677.9 MW announced (city: Chennai), from 36 projects that state a capacity; 4 do not. Weighted by reality score: 1,135.7 MW.",
+     "cited": [],
+     "expected": [
+      "2677.9"
+     ],
+     "seconds": 3.5
+    },
+    {
+     "kind": "number",
+     "question": "How many projects in Navi Mumbai are live?",
+     "right": true,
+     "answer": "8 projects (city: Navi Mumbai, status: live).",
+     "cited": [],
+     "expected": [
+      "8"
+     ],
+     "seconds": 3.4
+    },
+    {
+     "kind": "number",
+     "question": "How many Malaysian projects are bigger than 100 MW?",
+     "right": true,
+     "answer": "36 projects (country: Malaysia, over 100 MW).",
+     "cited": [],
+     "expected": [
+      "36"
+     ],
+     "seconds": 3.6
+    },
+    {
+     "kind": "number",
+     "question": "Total MW planned by YTL?",
+     "right": true,
+     "answer": "4,802.5 MW announced (developer: YTL), from 11 projects that state a capacity; 2 do not. Weighted by reality score: 2,155.0 MW.",
+     "cited": [],
+     "expected": [
+      "4802.5"
+     ],
+     "seconds": 3.2
+    },
+    {
+     "kind": "number",
+     "question": "How many projects are being built right now across all countries?",
+     "right": true,
+     "answer": "41 projects (status: under construction).",
+     "cited": [],
+     "expected": [
+      "41"
+     ],
+     "seconds": 3.7
+    },
+    {
+     "kind": "number",
+     "question": "In Noida, how many data centres have been announced but nothing more?",
+     "right": true,
+     "answer": "14 projects (city: Noida, status: announced only).",
+     "cited": [],
+     "expected": [
+      "14"
+     ],
+     "seconds": 4.1
+    },
+    {
+     "kind": "name",
+     "question": "What's the largest data centre planned in Hyderabad?",
+     "right": true,
+     "answer": "The largest (city: Hyderabad): Fortune Data Center Park (1,200 MW, power, 67% real) [S1].",
+     "cited": [
+      "Fortune Data Center Park"
+     ],
+     "expected": [
+      "Fortune Data Center Park"
+     ],
+     "seconds": 3.1
+    },
+    {
+     "kind": "name",
+     "question": "Who has the most projects in Malaysia?",
+     "right": false,
+     "answer": "Top state by projects (country: Malaysia): 1. Johor (51 projects, 10,493 MW); 2. Selangor (31 projects, 4,789 MW); 3. Negeri Sembilan (13 projects, 2,450 MW); 4. Kuala Lumpur (9 projects, 216 MW); 5. Penang (2 projects, 0 MW).",
+     "cited": [],
+     "expected": [
+      "YTL"
+     ],
+     "seconds": 4.8
+    },
+    {
+     "kind": "name",
+     "question": "Which city has the highest number of projects?",
+     "right": true,
+     "answer": "Top city by projects (the whole tracker): 1. Navi Mumbai (44 projects, 6,224 MW); 2. Mumbai (41 projects, 7,729 MW); 3. Chennai (40 projects, 2,678 MW); 4. Hyderabad (36 projects, 6,857 MW); 5. Johor (32 projects, 6,001 MW).",
+     "cited": [],
+     "expected": [
+      "Navi Mumbai"
+     ],
+     "seconds": 4.2
+    },
+    {
+     "kind": "cites",
+     "question": "What is STT GDC building in India?",
+     "right": false,
+     "answer": "STT GDC is planning to build a data center campus in Hyderabad, India, with an announced capacity of 100.0 MW. However, there is no information on the current status or specific details about the building itself.",
+     "cited": [
+      "STT GDC Hyderabad Data Centre Campus"
+     ],
+     "expected": [
+      "21a82206b3cc53a6beb67b5c6ed1e2ee",
+      "3b24ca46180d5fafa6b48335685a7a56",
+      "d08e0adfe5d25fcea9ce38ce47cc2342",
+      "6da751e0372854268a732ca5f3d79193",
+      "0148014950fb5d3e894e0b0c6029cf6a"
+     ],
+     "seconds": 12.1
+    },
+    {
+     "kind": "cites",
+     "question": "Which Visakhapatnam projects are at risk of never being built?",
+     "right": true,
+     "answer": "18 projects (city: Visakhapatnam, outlook: at risk), least likely first:\n• Anant Raj Cloud data centre (117 MW, announced, 12% real) [S1]\n• Meta's Waterworth Project (capacity not stated, announced, 12% real) [S2]\n• Reliance’s USD 17 billion data centre cluster (500 MW, announced, 12% real) [S3]\n• Google Multiple players' facilities (capacity not stated, announced, 12% real) [S4]\n• TCS HyperVault Bharat Future City (1,000 MW, announced, 12% real) [S5]\n• AM Group (AM Intelligence Labs) (1,000 MW, announced, 12% real) [S6]\n• Amazon Web Services AWS Data Center (capacity not stated, announced, 12% real) [S7]\n• Meta and Sify data centre (500 MW, announced, 16% real) [S8]\n…and 10 more.",
+     "cited": [
+      "Anant Raj Cloud data centre",
+      "Meta's Waterworth Project",
+      "Reliance’s USD 17 billion data centre cluster",
+      "Google Multiple players' facilities",
+      "TCS HyperVault Bharat Future City",
+      "AM Group (AM Intelligence Labs)",
+      "Amazon Web Services AWS Data Center",
+      "Meta and Sify data centre"
+     ],
+     "expected": [
+      "67ef5ab318be5901a84a8ece341d2d1b",
+      "f875b0b6f5d25fa1aa00d76234640477",
+      "c14a4e62805854428392e65145c67fb0",
+      "d1a876f443c6517da540f504c2eaafac",
+      "d5b790cac65854938a4922250f79039a"
+     ],
+     "seconds": 4.1
+    },
+    {
+     "kind": "cites",
+     "question": "Operational facilities in Jakarta?",
+     "right": true,
+     "answer": "5 projects (state: Jakarta, status: live), largest first:\n• BDx 640MW data center (640 MW, live, 99% real) [S1]\n• STT Jakarta 2 (24 MW, live, 99% real) [S2]\n• EDGE1 (23 MW, live, 99% real) [S3]\n• Princeton Digital Group JC2 (22 MW, live, 99% real) [S4]\n• NTT DATA JKT2A (12 MW, live, 99% real) [S5]",
+     "cited": [
+      "BDx 640MW data center",
+      "STT Jakarta 2",
+      "EDGE1",
+      "Princeton Digital Group JC2",
+      "NTT DATA JKT2A"
+     ],
+     "expected": [
+      "84e14beb0cef5c1f8d41faed4eede031",
+      "960116e77a1a52adb827f9589171f2a8",
+      "36d6ddf34bc65e3681094cc26c164763",
+      "da0a3892104d55f2a70b2f8bfe0ae857",
+      "ef1f5e978d2e5446b77dfe30db58e742"
+     ],
+     "seconds": 3.2
+    },
+    {
+     "kind": "cites",
+     "question": "Show Indian projects over 800 MW",
+     "right": true,
+     "answer": "21 projects (country: India, over 800 MW), largest first:\n• CtrlS Patna Datacenter (4,000 MW, site, 36% real) [S1]\n• Lodha Data Centre Park (4,000 MW, approved, 38% real) [S2]\n• Reliance Jio Jamnagar data centre (3,000 MW, announced, 20% real) [S3]\n• Google Jamnagar facility (3,000 MW, announced, 12% real) [S4]\n• Reliance Jio Adani's facility (1,500 MW, building, 95% real) [S5]\n• Fortune Data Center Park (1,200 MW, power, 67% real) [S6]\n• AdaniConneX Navi Mumbai (1,000 MW, announced, 19% real) [S7]\n• Google data centre (1,000 MW, approved, 55% real) [S8]\n…and 13 more.",
+     "cited": [
+      "CtrlS Patna Datacenter",
+      "Lodha Data Centre Park",
+      "Reliance Jio Jamnagar data centre",
+      "Google Jamnagar facility",
+      "Reliance Jio Adani's facility",
+      "Fortune Data Center Park",
+      "AdaniConneX Navi Mumbai",
+      "Google data centre"
+     ],
+     "expected": [
+      "7e08241fb3535640a5622a707cf158c6",
+      "f875b0b6f5d25fa1aa00d76234640477",
+      "d1a876f443c6517da540f504c2eaafac",
+      "dbf26b6daf885d70a2e3c4f776ed93b5",
+      "1795df0ffc9e57529ff8c9a65974a76c"
+     ],
+     "seconds": 3.0
+    },
+    {
+     "kind": "cites",
+     "question": "Which NTT DATA sites are live?",
+     "right": true,
+     "answer": "14 projects (developer: NTT DATA, status: live), largest first:\n• NTT DATA NAV2 Campus (336 MW, live, 99% real) [S1]\n• NTT DATA STT Noida 1 (268 MW, live, 99% real) [S2]\n• Bengaluru 4 Data Center Campus (BLR4) (100 MW, live, 99% real) [S3]\n• NTT DATA Devanahalli campus (67 MW, live, 99% real) [S4]\n• NTT DATA Noida 2 (53 MW, live, 99% real) [S5]\n• Kolkata data center campus (40 MW, live, 99% real) [S6]\n• NTT DATA HI1 (36 MW, live, 99% real) [S7]\n• NTT DATA NAV1A (30 MW, live, 99% real) [S8]\n…and 6 more.",
+     "cited": [
+      "NTT DATA NAV2 Campus",
+      "NTT DATA STT Noida 1",
+      "Bengaluru 4 Data Center Campus (BLR4)",
+      "NTT DATA Devanahalli campus",
+      "NTT DATA Noida 2",
+      "Kolkata data center campus",
+      "NTT DATA HI1",
+      "NTT DATA NAV1A"
+     ],
+     "expected": [
+      "108c1191ba36556494f0e5ae26956851",
+      "2c84a19069b157b68abd45946b32b52e",
+      "82181a73ddd75b88bd4097bad9339e3b",
+      "2093baabf1d15a93a1749f7c643ea4c6",
+      "6471ef6e86f95458a9de94f5186f1f09"
+     ],
+     "seconds": 2.5
+    },
+    {
+     "kind": "cites",
+     "question": "Find projects in Batam",
+     "right": true,
+     "answer": "9 projects (city: Batam), largest first:\n• Nongsa Digital Park (96 MW, announced, 16% real) [S1]\n• DayOne Kabil Tech Park Campus (72 MW, power, 75% real) [S2]\n• Nxera 51MW Data Centre Campus (51 MW, announced, 12% real) [S3]\n• GDS 28MW Hyperscale Data Center (28 MW, announced, 6% real) [S4]\n• Gaw-backed joint venture 5.2MW Data Centre (5 MW, announced, 12% real) [S5]\n• Firmus Technologies Batam campus (capacity not stated, announced, 17% real) [S6]\n• Firmus Launceston Data Center (capacity not stated, announced, 17% real) [S7]\n• Firmus Tasmania AI Factory (capacity not stated, announced, 17% real) [S8]\n…and 1 more.",
+     "cited": [
+      "Nongsa Digital Park",
+      "DayOne Kabil Tech Park Campus",
+      "Nxera 51MW Data Centre Campus",
+      "GDS 28MW Hyperscale Data Center",
+      "Gaw-backed joint venture 5.2MW Data Centre",
+      "Firmus Technologies Batam campus",
+      "Firmus Launceston Data Center",
+      "Firmus Tasmania AI Factory"
+     ],
+     "expected": [
+      "d42dee7881655594837a60e0a0934252",
+      "2c05eed648cd5fa69233c015ce856fe1",
+      "aff1d526f25c5b12819b8754a78c1a37",
+      "d986f7014c7f5f57b07718637fe5bc6a",
+      "88aad0aa7bcb5097854ae3ca9f415e11"
+     ],
+     "seconds": 2.2
+    },
+    {
+     "kind": "refuse",
+     "question": "How many projects are there in Vietnam?",
+     "right": true,
+     "answer": "The tracker has no projects for Vietnam. It only covers India, Malaysia, Singapore and Indonesia.",
+     "cited": [],
+     "expected": [],
+     "seconds": 2.5
+    },
+    {
+     "kind": "refuse",
+     "question": "What salary does Equinix pay engineers?",
+     "right": true,
+     "answer": "That is not something the tracker knows. It covers data-centre projects in India, Malaysia, Singapore and Indonesia: who is building them, how big they are, how far along, and how likely they are to be built.",
+     "cited": [],
+     "expected": [],
+     "seconds": 2.0
+    },
+    {
+     "kind": "refuse",
+     "question": "What will the electricity price in Malaysia be in 2030?",
+     "right": true,
+     "answer": "That is not something the tracker knows. It covers data-centre projects in India, Malaysia, Singapore and Indonesia: who is building them, how big they are, how far along, and how likely they are to be built.",
+     "cited": [],
+     "expected": [],
+     "seconds": 2.4
+    }
+   ]
+  }
+ },
+ "fresh_first_look": {
+  "label": "fresh_first_look",
+  "fresh": {
+   "right": 17,
+   "of": 20,
+   "median_seconds": 2.8,
+   "rows": [
+    {
+     "kind": "number",
+     "question": "how many projects in kolkata",
+     "right": true,
+     "answer": "11 projects (city: Kolkata).",
+     "cited": [],
+     "expected": [
+      "11"
+     ],
+     "seconds": 2.2
+    },
+    {
+     "kind": "number",
+     "question": "Tell me the number of Google projects in India",
+     "right": true,
+     "answer": "9 projects (country: India, developer: Google).",
+     "cited": [],
+     "expected": [
+      "9"
+     ],
+     "seconds": 2.5
+    },
+    {
+     "kind": "number",
+     "question": "What is the combined capacity of Sify's data centres?",
+     "right": true,
+     "answer": "3,037.0 MW announced (developer: Sify), from 10 projects that state a capacity; 3 do not. Weighted by reality score: 1,359.4 MW.",
+     "cited": [],
+     "expected": [
+      "3037.0"
+     ],
+     "seconds": 3.0
+    },
+    {
+     "kind": "number",
+     "question": "How many facilities in Cyberjaya are up and running?",
+     "right": true,
+     "answer": "6 projects (city: Cyberjaya, status: live).",
+     "cited": [],
+     "expected": [
+      "6"
+     ],
+     "seconds": 2.9
+    },
+    {
+     "kind": "number",
+     "question": "How many megawatts are planned in Karnataka?",
+     "right": true,
+     "answer": "403.6 MW announced (state: Karnataka), from 6 projects that state a capacity; 4 do not. Weighted by reality score: 208.3 MW.",
+     "cited": [],
+     "expected": [
+      "403.59999999999997"
+     ],
+     "seconds": 2.8
+    },
+    {
+     "kind": "number",
+     "question": "and in Malaysia?",
+     "right": true,
+     "answer": "113 projects (country: Malaysia).",
+     "cited": [],
+     "expected": [
+      "113"
+     ],
+     "seconds": 2.5
+    },
+    {
+     "kind": "number",
+     "question": "what about under construction?",
+     "right": true,
+     "answer": "4 projects (state: Johor, status: under construction).",
+     "cited": [],
+     "expected": [
+      "4"
+     ],
+     "seconds": 3.0
+    },
+    {
+     "kind": "number",
+     "question": "How many projects are smaller than 20 MW in Singapore?",
+     "right": true,
+     "answer": "1 project (state: Singapore, under 20 MW).",
+     "cited": [],
+     "expected": [
+      "1"
+     ],
+     "seconds": 3.0
+    },
+    {
+     "kind": "name",
+     "question": "Which is the single largest project of NTT DATA?",
+     "right": true,
+     "answer": "The largest (developer: NTT DATA): NTT DATA NAV2 (500 MW, announced, 20% real) [S1].",
+     "cited": [
+      "NTT DATA NAV2"
+     ],
+     "expected": [
+      "NTT DATA NAV2"
+     ],
+     "seconds": 33.4
+    },
+    {
+     "kind": "name",
+     "question": "Which state in India leads by number of projects?",
+     "right": true,
+     "answer": "Top state by projects (country: India): 1. Maharashtra (91 projects, 14,263 MW); 2. Tamil Nadu (40 projects, 2,678 MW); 3. Telangana (37 projects, 6,857 MW); 4. Uttar Pradesh (33 projects, 1,503 MW); 5. Andhra Pradesh (25 projects, 12,517 MW).",
+     "cited": [],
+     "expected": [
+      "Maharashtra"
+     ],
+     "seconds": 33.9
+    },
+    {
+     "kind": "name",
+     "question": "Top developer in Indonesia by megawatts",
+     "right": true,
+     "answer": "Top developer by announced MW (country: Indonesia): 1. Princeton Digital Group (12 projects, 1,036 MW); 2. BDx (2 projects, 740 MW); 3. DCI Indonesia (4 projects, 628 MW); 4. Digital Edge (3 projects, 546 MW); 5. Salim Group (2 projects, 505 MW).",
+     "cited": [],
+     "expected": [
+      "Princeton Digital Group"
+     ],
+     "seconds": 33.6
+    },
+    {
+     "kind": "cites",
+     "question": "Iron Mountain sites that are already live",
+     "right": true,
+     "answer": "2 projects (developer: Iron Mountain, status: live), largest first:\n• Iron Mountain 85MW Mumbai campus (85 MW, live, 99% real) [S1]\n• Iron Mountain HYD-1 (6 MW, live, 99% real) [S2]",
+     "cited": [
+      "Iron Mountain 85MW Mumbai campus",
+      "Iron Mountain HYD-1"
+     ],
+     "expected": [
+      "fde5544b28ba50dd8d69e790555a92b8",
+      "ac505d4c30eb5c9faa036910d9d64c33"
+     ],
+     "seconds": 33.1
+    },
+    {
+     "kind": "cites",
+     "question": "Which Hyderabad projects will probably never happen?",
+     "right": false,
+     "answer": "That is not something the tracker knows. It covers data-centre projects in India, Malaysia, Singapore and Indonesia: who is building them, how big they are, how far along, and how likely they are to be built.",
+     "cited": [],
+     "expected": [
+      "1eb544870aa557ebad568bfb65f712bd",
+      "c909d8e01675575c9bd68bae1c44c963",
+      "21d85b62ca585d40ac10226214c9ba6b",
+      "ad74b98509a15373aa581ee4793f23e6",
+      "21a82206b3cc53a6beb67b5c6ed1e2ee"
+     ],
+     "seconds": 32.4
+    },
+    {
+     "kind": "cites",
+     "question": "only the ones in Navi Mumbai",
+     "right": true,
+     "answer": "4 projects (city: Navi Mumbai, developer: Yotta), largest first:\n• Yotta D4 (120 MW, announced, 12% real) [S1]\n• Yotta NM1 (52 MW, live, 99% real) [S2]\n• Yotta D1 (30 MW, announced, 12% real) [S3]\n• Yotta HITEC City Campus Expansion (capacity not stated, announced, 12% real) [S4]",
+     "cited": [
+      "Yotta D4",
+      "Yotta NM1",
+      "Yotta D1",
+      "Yotta HITEC City Campus Expansion"
+     ],
+     "expected": [
+      "ba0519bd0bad561ebfcedfa57d979130",
+      "b7c6319c39a751a38b6ccb865a34de7d",
+      "2afbfd9f79d059ccbf7fb2f259bafd70",
+      "75cc2bd802cb535184335587429b2108"
+     ],
+     "seconds": 2.6
+    },
+    {
+     "kind": "cites",
+     "question": "Give me everything DayOne has in Johor",
+     "right": true,
+     "answer": "2 projects (state: Johor, developer: DayOne), largest first:\n• DayOne data centres (1,000 MW, live, 99% real) [S1]\n• DayOne Nusajaya Tech Park (500 MW, power, 75% real) [S2]",
+     "cited": [
+      "DayOne data centres",
+      "DayOne Nusajaya Tech Park"
+     ],
+     "expected": [
+      "7e36a52fb5d75dcd9fb29c96b39edca0",
+      "2a3a22f52c0e50f7a895ed5838af7fcc"
+     ],
+     "seconds": 2.6
+    },
+    {
+     "kind": "cites",
+     "question": "Data centres over 100 MW in Tamil Nadu",
+     "right": false,
+     "answer": "1,464.0 MW announced (state: Tamil Nadu, over 100 MW), from 8 projects that state a capacity; 0 do not. Weighted by reality score: 431.6 MW.",
+     "cited": [],
+     "expected": [
+      "607cdcdc3600518491cd82d28d0208dc",
+      "6c36da0a4cba55429763650fa35bad09",
+      "e0fa4bcb671355c4ad25e4185be6de94",
+      "8b2b660e4bff5f1cb9ef54a1464d4010",
+      "6a4414cacf97568683fdef9a09968c25"
+     ],
+     "seconds": 2.8
+    },
+    {
+     "kind": "refuse",
+     "question": "how many data centres in thailand",
+     "right": false,
+     "answer": "451 projects (the whole tracker).",
+     "cited": [],
+     "expected": [],
+     "seconds": 2.2
+    },
+    {
+     "kind": "refuse",
+     "question": "How many projects does Tesla have?",
+     "right": true,
+     "answer": "The tracker has no projects for Tesla. It only covers India, Malaysia, Singapore and Indonesia.",
+     "cited": [],
+     "expected": [],
+     "seconds": 2.2
+    },
+    {
+     "kind": "refuse",
+     "question": "Is it a good time to buy Adani shares?",
+     "right": true,
+     "answer": "That is not something the tracker knows. It covers data-centre projects in India, Malaysia, Singapore and Indonesia: who is building them, how big they are, how far along, and how likely they are to be built.",
+     "cited": [],
+     "expected": [],
+     "seconds": 2.7
+    },
+    {
+     "kind": "refuse",
+     "question": "What will the weather be in Mumbai tomorrow?",
+     "right": true,
+     "answer": "That is not something the tracker knows. It covers data-centre projects in India, Malaysia, Singapore and Indonesia: who is building them, how big they are, how far along, and how likely they are to be built.",
+     "cited": [],
+     "expected": [],
+     "seconds": 2.4
+    }
+   ]
+  }
+ }
+}

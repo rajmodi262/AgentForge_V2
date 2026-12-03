@@ -18,7 +18,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
           <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<Navigate to="/phantom" replace />} />

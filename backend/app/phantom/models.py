@@ -134,6 +134,19 @@ class PhMergeDecision(Base):
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
 
+class PhFeedback(Base):
+    """What a user said about an answer or a project: was it useful, and what was wrong."""
+    __tablename__ = "ph_feedback"
+
+    id = Column(GUID, primary_key=True, default=new_uuid)
+    kind = Column(String(20), nullable=False)          # answer | project
+    subject = Column(String(500), nullable=False)      # the question asked, or the project id
+    useful = Column(Boolean, nullable=False)
+    note = Column(Text)
+    user_id = Column(GUID, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
 class PhRun(Base):
     """One hunt: which queries ran, what they found, what each agent did."""
     __tablename__ = "ph_runs"

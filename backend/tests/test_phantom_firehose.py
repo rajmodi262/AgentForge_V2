@@ -88,3 +88,33 @@ def test_html_entities_do_not_hide_duplicates():
             for u, t in (("a", "Assam data centre &#x2013; approved"), ("b", "Assam data centre – approved"))]
     res, cands = F.summarise([{"slot": "1", "status": "ok", "rows": 2, "malformed": 0, "zip_bytes": 1, "raw_bytes": 1, "hits": hits}])
     assert res["after_dedupe"] == 1 and cands[0]["title"] == "Assam data centre – approved"
+
+
+def test_ingest_skips_known_links_and_sends_the_rest_through_the_normal_pipeline(monkeypatch):
+    from app import database
+    from app.phantom import pipeline, run_extract, sources, store
+    from app.phantom.models import PhArticle
+    from tests.conftest import TestSessionLocal
+    for m in (database, store):
+        monkeypatch.setattr(m, "SessionLocal", TestSessionLocal)
+    monkeypatch.setattr(database, "init_db", lambda: None)
+    db = TestSessionLocal()
+    db.add(PhArticle(url="known", title="old story"))
+    db.commit()
+    steps = []
+
+    async def fetch(items, concurrency):
+        steps.append([i.url for i in items])
+        return [sources.FetchedArticle(i, "Johor data centre campus of 40 MW", "full", "h") for i in items]
+
+    async def extract(limit):
+        steps.append("extract")
+
+    monkeypatch.setattr(sources, "fetch_all", fetch)
+    monkeypatch.setattr(run_extract, "main", extract)
+    monkeypatch.setattr(pipeline, "rebuild_projects", lambda: steps.append("rebuild") or {"mentions": 0})
+    c = {"title": "Johor data centre", "source": "s.com", "seen": "20261126000000", "countries": ["Malaysia"]}
+    r = asyncio.run(F.ingest(10, [{"url": "known", **c}, {"url": "new", **c}]))
+    assert steps == [["new"], "extract", "rebuild"] and (r["already_known"], r["articles_new"]) == (1, 1)
+    assert db.query(PhArticle).filter(PhArticle.url == "new").one().relevant is True
+    db.close()

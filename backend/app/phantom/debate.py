@@ -3,7 +3,8 @@
 Both agents see ONLY the project's verified evidence (numbered E1…En) and must
 cite evidence ids for every point; a Judge then gives a verdict. Points whose
 citations don't exist are discarded — the same "no source, no claim" rule as
-the verifier. The debate does not change the reality score (that stays a
+the verifier. Points with a figure the evidence never states are discarded too, and
+counted in `checks`. The debate does not change the reality score (that stays a
 transparent model); it explains it and surfaces risks the numbers miss.
 """
 
@@ -14,6 +15,7 @@ from typing import Any, Dict, List
 
 from pydantic import BaseModel, Field
 
+from app.phantom.grounding import drop_ungrounded, ungrounded
 from app.phantom.llm import structured
 
 
@@ -72,6 +74,10 @@ async def run_debate(project: Dict[str, Any], evidence: List[Dict[str, Any]]) ->
         {"claim": p.get("claim", "")[:400], "cites": [], "from_missing_evidence": True}
         for p in bear.get("points", []) if not p.get("cites") and re.search(r"\bno\b|missing|lack|absent|without|only one|single|unclear|not (?:yet|been)", p.get("claim", ""), re.I)
     ]
+    made_up = [p["claim"] for p in bull_pts + bear_pts if ungrounded(p["claim"], brief)]
+    n_points = len(bull.get("points", [])) + len(bear.get("points", []))
+    n_before = len(bull_pts) + len(bear_pts)
+    bull_pts, bear_pts = ([p for p in pts if p["claim"] not in made_up] for pts in (bull_pts, bear_pts))
     judge_sys = ("You are the JUDGE. Weigh the Bull and Bear arguments against the evidence and give a verdict: "
                  "LIKELY BUILT, AT RISK, or LIKELY PHANTOM.")
     judge_in = (brief + "\n\nBULL:\n" + "\n".join(f"- {p['claim']} {p['cites']}" for p in bull_pts)
@@ -79,6 +85,8 @@ async def run_debate(project: Dict[str, Any], evidence: List[Dict[str, Any]]) ->
     verdict, m3 = await structured(judge_sys, judge_in, Verdict, max_tokens=400, tier="reason", agent="Judge")
     v = str(verdict.get("verdict", "AT RISK")).upper()
     v = next((x for x in ("LIKELY BUILT", "LIKELY PHANTOM", "AT RISK") if x in v), "AT RISK")
-    return {"bull": bull_pts, "bear": bear_pts, "verdict": v, "reasoning": verdict.get("reasoning", ""),
+    reasoning, lost = drop_ungrounded(verdict.get("reasoning", ""), brief + "\n" + "\n".join(p["claim"] for p in bull_pts + bear_pts))
+    return {"checks": {"points_written": n_points, "dropped_no_source": n_points - n_before, "dropped_made_up_figure": made_up, "verdict_sentences_dropped": lost},
+            "bull": bull_pts, "bear": bear_pts, "verdict": v, "reasoning": reasoning,
             "watch_for": verdict.get("watch_for", ""), "evidence_ids": [f"E{i}" for i in range(1, n + 1)],
             "tokens": m1["tokens"] + m2["tokens"] + m3["tokens"]}

@@ -11,6 +11,7 @@ App-level exception handlers are intentionally limited to request-scoped errors
 to avoid conflicts with BackgroundTask lifecycle.
 """
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -49,7 +50,13 @@ async def lifespan(app: FastAPI):
     if n := close_interrupted_runs():
         logger.warning(f"Marked {n} interrupted hunt(s) as failed")
     logger.info(f"Phantom Hunter started (mock_mode={settings.mock_mode})")
+    pilot = None
+    if settings.phantom_autopilot_hours > 0:
+        from app.phantom.autopilot import scheduler
+        pilot = asyncio.create_task(scheduler(settings.phantom_autopilot_hours))
     yield
+    if pilot:
+        pilot.cancel()
     logger.info("Phantom Hunter shutting down")
 
 
@@ -77,7 +84,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 # Trusted hosts — prevent host header attacks
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["localhost", "127.0.0.1", "testserver"],
+    allowed_hosts=[h.strip() for h in settings.allowed_hosts.split(",") if h.strip()],
 )
 
 # CORS — specific origins, not wildcard

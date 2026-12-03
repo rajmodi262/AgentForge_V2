@@ -13,6 +13,7 @@ import { phantom, fmtMW, scoreColor, STAGE_COLORS, type ProjectDetail } from '..
 import { ScorePill, StagePill } from './PhantomHunter';
 import PowerCard from '../components/PowerCard';
 import InvestigatorCard from '../components/InvestigatorCard';
+import Feedback from '../components/Feedback';
 
 const card: React.CSSProperties = { background: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: radii.lg, padding: '1.25rem' };
 const mono = "'JetBrains Mono', monospace";
@@ -82,6 +83,7 @@ export default function PhantomProject() {
         <div style={{ ...card, borderColor: 'rgba(245,158,11,0.4)', background: 'rgba(245,158,11,0.06)', marginBottom: 16 }}>
           <div style={{ fontFamily: mono, fontSize: 11, color: colors.amber, letterSpacing: '0.15em' }}>⚠ WEAKEST ASSUMPTION</div>
           <div style={{ marginTop: 6, fontSize: 15 }}>{p.weakest_assumption}</div>
+          <Feedback key={p.id} kind="project" subject={p.id} />
         </div>
 
         {/* Ladder */}

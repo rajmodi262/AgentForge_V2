@@ -3,7 +3,7 @@
  * and requests that carry the sign-in token.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fmtMW, pct, scoreColor, phantom, WS_BASE } from './phantom';
+import { fmtMW, pct, scoreColor, phantom, demoFile, WS_BASE } from './phantom';
 import { API_BASE } from './api';
 
 const mockFetch = vi.fn();
@@ -30,6 +30,10 @@ describe('formatting', () => {
     expect(scoreColor(0.45)).toBe(amber);
     expect(scoreColor(0.44)).toBe(red);
   });
+});
+
+it('demo file names follow the backend rule (demo.file_name)', () => {
+  expect(demoFile('/who-to-call?segment=power&limit=8')).toBe('who-to-call_segment_power_limit_8.json');
 });
 
 describe('requests', () => {

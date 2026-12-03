@@ -106,7 +106,7 @@ export function CommandBar() {
             <div style={{ margin: 8, padding: 12, borderRadius: 12, border: `1px solid ${colors.border}`, fontSize: 13.5, lineHeight: 1.6 }}>
               {asking ? <span style={{ color: colors.textMuted }}>Reading the evidence…</span> : (
                 <>
-                  <div>{answer!.answer}</div>
+                  <div style={{ whiteSpace: 'pre-line' }}>{answer!.answer}</div>
                   {answer!.sources.map((s) => (
                     <div key={s.id} onClick={() => { nav(`/phantom/${s.project_id}`); setOpen(false); }} style={{ fontSize: 12, color: colors.secondary, cursor: 'pointer', marginTop: 4 }}>[{s.id}] {s.name}</div>
                   ))}

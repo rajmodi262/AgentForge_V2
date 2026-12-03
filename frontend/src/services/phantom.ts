@@ -36,18 +36,28 @@ export interface Summary {
 export interface Signal { project_id: string; project: string; layer: string; quote: string; date: string | null; source: string; url: string; reality_score: number; country: string | null }
 export interface ChatAnswer { answer: string; sources: { id: string; project_id: string; name: string; url: string | null; title: string | null }[] }
 
+export interface PilotStep { tool: string; target: string; reason: string; ran: boolean; result?: string }
+export interface PilotSession { id: string; status: string; started_at: string | null; stats: { actions?: number; error?: string } | null; log: PilotStep[] | null }
+
 function authHeaders(): Record<string, string> {
   const t = localStorage.getItem('agentforge_token');
   return t ? { Authorization: `Bearer ${t}` } : {};
 }
 
+// Read-only demo build (VITE_DEMO=1): no server, every GET is a JSON file written by backend/app/phantom/demo.py
+export const DEMO = import.meta.env.VITE_DEMO === '1';
+const DEMO_BASE = `${import.meta.env.BASE_URL}demo/`;
+/** Same rule as demo.file_name() in the backend. */
+export const demoFile = (path: string) => `${path.replace(/^\//, '').replace(/[^A-Za-z0-9-]/g, '_')}.json`;
+
 async function get<T>(path: string): Promise<T> {
-  const r = await fetch(`${API_BASE}/phantom${path}`, { headers: authHeaders() });
+  const r = await fetch(DEMO ? DEMO_BASE + demoFile(path) : `${API_BASE}/phantom${path}`, { headers: authHeaders() });
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `HTTP ${r.status}`);
   return r.json();
 }
 
 async function post<T>(path: string, body?: unknown): Promise<T> {
+  if (DEMO) throw new Error('This is the read-only online demo. Hunts, questions and edits need the full app: see the README on GitHub.');
   const r = await fetch(`${API_BASE}/phantom${path}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: body ? JSON.stringify(body) : undefined,
@@ -62,13 +72,15 @@ export const phantom = {
   whoToCall: (segment: string) => get<{ segment: string; projects: PhProject[] }>(`/who-to-call?segment=${segment}&limit=8`),
   project: (id: string) => get<ProjectDetail>(`/projects/${id}`),
   debate: (id: string, refresh = false) => post<Debate>(`/projects/${id}/debate${refresh ? '?refresh=true' : ''}`),
-  ask: (question: string) => post<ChatAnswer>('/ask', { question }),
+  ask: (question: string, history: string[] = []) => post<ChatAnswer>('/ask', { question, history: history.slice(-3) }),
+  feedback: (kind: 'answer' | 'project', subject: string, useful: boolean, note?: string) => post<{ saved: boolean }>('/feedback', { kind, subject: subject.slice(0, 500), useful, note: note || null }),
+  autopilot: () => get<{ sessions: PilotSession[] }>('/autopilot'),
   signals: () => get<{ signals: Signal[]; anomalies: { project_id: string; project: string; kind: string; severity: string; message: string }[] }>('/signals'),
   hunt: (region: string) => post<{ run_id: string; websocket_url: string }>('/hunt', { region, max_rounds: 2 }),
   run: (id: string) => get<{ status: string; stats: Record<string, unknown>; log: string[] }>(`/runs/${id}`),
   // Business exports — plain links (public, read-only data), so the browser handles the download
-  exportXlsxUrl: `${API_BASE}/phantom/export.xlsx`,
-  exportCsvUrl: (table: string) => `${API_BASE}/phantom/export/${table}.csv`,
+  exportXlsxUrl: DEMO ? `${DEMO_BASE}export.xlsx` : `${API_BASE}/phantom/export.xlsx`,
+  exportCsvUrl: (table: string) => (DEMO ? `${DEMO_BASE}${table}.csv` : `${API_BASE}/phantom/export/${table}.csv`),
 };
 
 export const WS_BASE = API_BASE.replace('http://', 'ws://').replace('https://', 'wss://').replace('/api/v1', '');

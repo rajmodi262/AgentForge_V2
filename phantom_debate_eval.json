@@ -1,0 +1,133 @@
+{
+ "debates": 12,
+ "points_written": 48,
+ "dropped_no_source": 4,
+ "dropped_made_up_figure": 0,
+ "verdict_sentences_dropped": 0,
+ "verdicts": {
+  "LIKELY BUILT": 11,
+  "AT RISK": 1
+ },
+ "rows": [
+  {
+   "project": "Google data centre",
+   "stage": "APPROVED",
+   "score": 0.55,
+   "verdict": "LIKELY BUILT",
+   "points_written": 4,
+   "dropped_no_source": 0,
+   "dropped_made_up_figure": [],
+   "verdict_sentences_dropped": []
+  },
+  {
+   "project": "Digital Connexion",
+   "stage": "POWER",
+   "score": 0.669,
+   "verdict": "LIKELY BUILT",
+   "points_written": 4,
+   "dropped_no_source": 0,
+   "dropped_made_up_figure": [],
+   "verdict_sentences_dropped": []
+  },
+  {
+   "project": "Bengaluru 4 Data Center Campus (BLR4)",
+   "stage": "LIVE",
+   "score": 0.993,
+   "verdict": "LIKELY BUILT",
+   "points_written": 4,
+   "dropped_no_source": 0,
+   "dropped_made_up_figure": [],
+   "verdict_sentences_dropped": []
+  },
+  {
+   "project": "CapitaLand Data Centre Chennai 01",
+   "stage": "LIVE",
+   "score": 0.993,
+   "verdict": "LIKELY BUILT",
+   "points_written": 4,
+   "dropped_no_source": 0,
+   "dropped_made_up_figure": [],
+   "verdict_sentences_dropped": []
+  },
+  {
+   "project": "L&T Vyoma Mahape data centre",
+   "stage": "LIVE",
+   "score": 0.993,
+   "verdict": "LIKELY BUILT",
+   "points_written": 4,
+   "dropped_no_source": 1,
+   "dropped_made_up_figure": [],
+   "verdict_sentences_dropped": []
+  },
+  {
+   "project": "HyperVault",
+   "stage": "SITE",
+   "score": 0.508,
+   "verdict": "LIKELY BUILT",
+   "points_written": 4,
+   "dropped_no_source": 1,
+   "dropped_made_up_figure": [],
+   "verdict_sentences_dropped": []
+  },
+  {
+   "project": "CtrlS Hyderabad Datacenter",
+   "stage": "LIVE",
+   "score": 0.993,
+   "verdict": "LIKELY BUILT",
+   "points_written": 4,
+   "dropped_no_source": 0,
+   "dropped_made_up_figure": [],
+   "verdict_sentences_dropped": []
+  },
+  {
+   "project": "Princeton Digital Group JH1",
+   "stage": "LIVE",
+   "score": 0.993,
+   "verdict": "LIKELY BUILT",
+   "points_written": 4,
+   "dropped_no_source": 0,
+   "dropped_made_up_figure": [],
+   "verdict_sentences_dropped": []
+  },
+  {
+   "project": "Reliance Jio Digital Connexion",
+   "stage": "APPROVED",
+   "score": 0.668,
+   "verdict": "LIKELY BUILT",
+   "points_written": 4,
+   "dropped_no_source": 2,
+   "dropped_made_up_figure": [],
+   "verdict_sentences_dropped": []
+  },
+  {
+   "project": "Iron Mountain CHN-2",
+   "stage": "ANNOUNCED",
+   "score": 0.135,
+   "verdict": "AT RISK",
+   "points_written": 4,
+   "dropped_no_source": 0,
+   "dropped_made_up_figure": [],
+   "verdict_sentences_dropped": []
+  },
+  {
+   "project": "STT Fairview",
+   "stage": "BUILDING",
+   "score": 0.963,
+   "verdict": "LIKELY BUILT",
+   "points_written": 4,
+   "dropped_no_source": 0,
+   "dropped_made_up_figure": [],
+   "verdict_sentences_dropped": []
+  },
+  {
+   "project": "Sify Infinit Spaces Ltd. Phase 2",
+   "stage": "BUILDING",
+   "score": 0.946,
+   "verdict": "LIKELY BUILT",
+   "points_written": 4,
+   "dropped_no_source": 0,
+   "dropped_made_up_figure": [],
+   "verdict_sentences_dropped": []
+  }
+ ]
+}

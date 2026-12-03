@@ -1,0 +1,59 @@
+name: Read-only demo (GitHub Pages)
+
+# Builds the static demo from the published seed data and deploys it. No secrets, no server.
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.10"
+        cache: 'pip'
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22.x
+        cache: 'npm'
+        cache-dependency-path: './frontend/package-lock.json'
+    - name: Write the API's answers as files
+      working-directory: ./backend
+      run: |
+        pip install -r requirements.txt
+        python -m app.phantom.demo ../frontend/public/demo
+    - name: Build the front end in demo mode
+      working-directory: ./frontend
+      env:
+        VITE_DEMO: "1"
+        VITE_BASE: /phantom-hunter/
+      run: |
+        npm ci
+        npm run build
+        cp dist/index.html dist/404.html   # deep links (/phantom/<id>) are routes inside the app, not files
+    - uses: actions/upload-pages-artifact@v4
+      with:
+        path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+    - id: deploy
+      uses: actions/deploy-pages@v4
