@@ -104,21 +104,21 @@ flowchart LR
 
 ## 🌊 Firehose: scanning the whole news stream
 
-The other scouts ask a search engine. [`firehose.py`](backend/app/phantom/firehose.py) reads **every record** in GDELT's English news index and filters it, so it can catch stories no query asked for. Seven days (26 Nov to 2 Dec 2026) on one laptop:
+The other scouts ask a search engine. [`firehose.py`](backend/app/phantom/firehose.py) reads **every record** in GDELT's English news index and filters it, so it can catch stories no query asked for. Thirty days (3 Nov to 2 Dec 2026) on one laptop:
 
 | Step | Records |
 |---|---|
-| Scanned (672 files, 2.58 GB zipped, 8.0 GB raw, 0 failures) | **612,177** |
-| Name a data centre in the title or URL | 2,293 |
-| After removing duplicates | 1,279 |
-| Also mention India, Malaysia, Singapore or Indonesia | **154** |
+| Scanned (2,880 files, 12.1 GB zipped, 37.6 GB raw, 0 failures) | **2,844,937** |
+| Name a data centre in the title or URL | 11,332 |
+| After removing duplicates | 6,916 |
+| Also mention India, Malaysia, Singapore or Indonesia | **688** |
 
-It took **214 seconds** with 8 parallel downloads. Files are processed in memory and never saved, failures are retried, and a stopped run resumes.
+It took **16 minutes** (980 seconds over two runs; the second resumed from the first) with 8 parallel downloads. Files are processed in memory and never saved, failures are retried, and a stopped run resumes.
 
-**How good are the 154?** Mostly not project news. In a random sample of 50, **7 name a specific project** in the four countries, 20 are about the regional market and 23 are noise ([labels](audit/firehose_sample.csv): one AI pass over headlines, not checked by a person). These are candidate links: they are **not** in the 451 projects, and nothing has been extracted or verified from them. Stories that mention a data centre only in the body, or that are not in English, are missed.
+**How good are the 688?** Mostly not project news. In a random sample of 50, **4 name a specific project** in the four countries (two are the same story), 23 are about the regional market and 23 are noise ([labels](audit/firehose_sample.csv): one AI pass over headlines, not checked by a person). These are candidate links: they are **not** in the 451 projects, and nothing has been extracted or verified from them. Stories that mention a data centre only in the body, or that are not in English, are missed.
 
 ```bash
-cd backend && python -m app.phantom.firehose --start 2026-11-26 --days 7
+cd backend && python -m app.phantom.firehose --start 2026-11-03 --days 30
 ```
 
 ---

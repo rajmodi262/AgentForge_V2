@@ -1,22 +1,22 @@
 {
-  "first_file": "20261126000000",
+  "first_file": "20261103000000",
   "last_file": "20261202234500",
-  "files_scanned": 672,
+  "files_scanned": 2880,
   "files_missing_at_gdelt": 0,
   "files_failed": 0,
-  "records_scanned": 612177,
+  "records_scanned": 2844937,
   "malformed_records": 0,
-  "downloaded_gb": 2.58,
-  "uncompressed_gb": 8.0,
-  "seconds": 214.3,
+  "downloaded_gb": 12.11,
+  "uncompressed_gb": 37.57,
+  "seconds": 980.3,
   "workers": 8,
-  "data_centre_records": 2293,
-  "after_dedupe": 1279,
-  "mention_a_tracked_country": 154,
+  "data_centre_records": 11332,
+  "after_dedupe": 6916,
+  "mention_a_tracked_country": 688,
   "by_country": {
-    "India": 89,
-    "Malaysia": 44,
-    "Singapore": 60,
-    "Indonesia": 28
+    "India": 382,
+    "Malaysia": 243,
+    "Singapore": 252,
+    "Indonesia": 143
   }
 }
