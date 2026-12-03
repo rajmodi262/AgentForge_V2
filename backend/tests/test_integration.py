@@ -82,6 +82,13 @@ class TestHealth:
         assert data["service"] == "Phantom Hunter"
         assert data["version"] == "1.0.0"
 
+    def test_health_never_shows_database_error_details(self, client, monkeypatch):
+        def broken():
+            raise RuntimeError("secret-host:5432 refused")
+        monkeypatch.setattr("app.main.SessionLocal", broken)
+        resp = client.get("/health")
+        assert resp.json()["database"] == "error" and "secret-host" not in resp.text
+
     def test_health(self, client):
         resp = client.get("/health")
         assert resp.status_code == 200

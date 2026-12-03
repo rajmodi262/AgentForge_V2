@@ -121,8 +121,9 @@ async def health():
         db = SessionLocal()
         db.execute(text("SELECT 1"))
         db.close()
-    except Exception as e:
-        db_status = f"error: {str(e)[:50]}"
+    except Exception:
+        logger.exception("Health check: database unreachable")  # details go to the log, never to the caller
+        db_status = "error"
 
     # Check AI provider
     ai_svc = get_claude_service()
