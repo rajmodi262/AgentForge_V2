@@ -49,3 +49,6 @@ coverage.xml
 *.log
 .playwright-mcp/
 backend/knowledge_store/
+
+# Firehose scan checkpoint (the report is phantom_firehose.json)
+phantom_firehose.jsonl
