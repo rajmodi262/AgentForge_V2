@@ -186,7 +186,7 @@ def audit_section() -> list:
         "(\"seeks a loan\", \"will acquire land\", \"secured 264 acres\", \"solar deal with TNB\") were then fixed and "
         "turned into regression tests. Most remaining errors are *conservative* — the system under-states a project's "
         "stage more often than it over-states it, the safe direction for a sales tool.", "",
-        "The round 1 and 2 labels are a first pass by an AI assistant: "
+        "The audit was done before the 3 December 2026 resolver rules and has not been repeated. The round 1 and 2 labels are a first pass by an AI assistant: "
         "`PHANTOM_AUDIT_SAMPLE_round1.csv`, `PHANTOM_AUDIT_SAMPLE_round2.csv`. "
         "The weakness still visible: a real quote about a *different* project in the same article (1–2 per 40)."]
 
@@ -289,7 +289,7 @@ def main():
         f"| Project mentions extracted | {fn['mentions']} |",
         f"| Claims checked by the Verifier | {fn['claims']} |",
         f"| Claims that survived verification | {fn['claims_verified']} ({round(100 * fn['claims_verified'] / fn['claims'], 1) if fn['claims'] else '—'}%) |",
-        f"| Resolved projects (India + Malaysia) | {fn['projects']} |",
+        f"| Resolved projects (India, Malaysia, Indonesia, Singapore) | {fn['projects']} |",
         f"| Announced capacity (projects with a stated MW) | {fn['announced_mw']:,} MW |",
         f"| Reality-weighted capacity | {fn['reality_mw']:,} MW ({round(100 * fn['reality_mw'] / fn['announced_mw']) if fn['announced_mw'] else 0}% of announced) |",
         "", "Projects by highest verified evidence layer: " + ", ".join(f"{k} {v}" for k, v in fn["stages"].most_common()),

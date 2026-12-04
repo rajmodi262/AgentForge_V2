@@ -1,10 +1,10 @@
 {
   "priors": {
-    "0": 0.16,
+    "0": 0.178,
     "1": 0.433,
     "2": 0.5,
     "3": 0.6,
-    "4": 0.929,
+    "4": 0.927,
     "5": 0.99
   },
   "assumed": {
@@ -19,10 +19,10 @@
     {
       "layer": "ANNOUNCED",
       "assumed": 0.25,
-      "n": 193,
-      "progressed": 29,
-      "observed": 0.15,
-      "fitted": 0.16
+      "n": 194,
+      "progressed": 33,
+      "observed": 0.17,
+      "fitted": 0.178
     },
     {
       "layer": "SITE",
@@ -51,10 +51,10 @@
     {
       "layer": "BUILDING",
       "assumed": 0.88,
-      "n": 14,
-      "progressed": 14,
+      "n": 13,
+      "progressed": 13,
       "observed": 1.0,
-      "fitted": 0.929
+      "fitted": 0.927
     },
     {
       "layer": "LIVE",
@@ -66,13 +66,13 @@
     }
   ],
   "cases": 260,
-  "projects": 114,
+  "projects": 113,
   "cutoffs": [
     "2022-06-30",
     "2023-06-30",
     "2024-06-30"
   ],
   "shrink": 20,
-  "fitted_on": "2026-11-21",
+  "fitted_on": "2026-12-03",
   "method": "Beta-binomial shrinkage towards the stated priors, monotone in the evidence ladder; outcome = verified BUILDING or LIVE evidence after the cutoff"
 }

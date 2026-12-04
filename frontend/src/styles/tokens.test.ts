@@ -13,14 +13,16 @@ import {
 
 describe('Design Tokens', () => {
   it('exports all color tokens', () => {
-    expect(colors.primary).toBe('#7c3aed');
-    expect(colors.bgPage).toBe('#0a0a0f');
-    expect(colors.text).toBe('#e2e8f0');
+    // the chosen palette: Powder Blue, Soft Lavender White, Warm Sunset Peach
+    expect(colors.primary).toBe('#8DB9F0');
+    expect(colors.bgPage).toBe('#E9E8F8');
+    expect(colors.accent).toBe('#F5B69E');
+    expect(colors.text).toBe('#1F2147');
   });
 
   it('exports gradient strings', () => {
     expect(gradients.primary).toContain('linear-gradient');
-    expect(gradients.hero).toContain('#06b6d4');
+    expect(gradients.hero).toContain('#2F5FA8');
   });
 
   it('exports typography with correct font family', () => {

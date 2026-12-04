@@ -1,77 +1,72 @@
 ﻿developer,countries,projects,announced_mw,reality_mw,live,building,pre_construction,live_mw,secured_mw,judged,built_of_judged,build_rate,months_to_ground,timed_projects
-CtrlS,India,31,7730.0,3442.7,8,4,19,1193.0,1193.0,7,6,0.857,9.3,3
-Reliance Jio,India,15,7533.0,2968.7,0,1,14,0,0,2,0,,,0
-Google,"India, Malaysia, Singapore",20,6268.4,2163.3,1,8,11,28.4,28.4,1,0,,,0
-YTL,Malaysia,13,4802.5,2155.0,1,0,12,500.0,500.0,5,1,0.2,,0
-AdaniConneX,"India, Malaysia",14,4537.0,1094.9,3,0,11,197.0,197.0,4,1,0.25,,0
-Lodha,India,1,4000.0,1512.0,0,0,1,0,0,0,0,,,0
-DayOne,"Indonesia, Malaysia, Singapore",5,3092.0,1627.2,1,1,3,1000.0,1000.0,0,0,,16.1,1
-Sify,India,13,3037.0,1359.4,3,2,8,100.0,100.0,3,0,0.0,,0
-Princeton Digital Group,"India, Indonesia, Malaysia",30,2870.8,1382.5,6,3,21,526.8,526.8,16,4,0.25,8.3,2
-Digital Connexion,India,8,2345.0,1419.1,2,1,5,120.0,120.0,3,1,0.333,,0
-NTT DATA,"India, Indonesia, Malaysia",20,2185.0,1170.2,14,1,5,968.0,968.0,12,10,0.833,29.7,5
-TCS HyperVault,India,2,2000.0,632.0,0,0,2,0,0,0,0,,,0
-AirTrunk,"India, Malaysia, Singapore",10,1716.0,604.9,2,0,8,200.0,200.0,4,2,0.5,18.3,1
-STT GDC,"India, Indonesia, Malaysia, Singapore",24,1240.2,654.1,7,4,13,275.0,275.0,6,4,0.667,5.7,3
+Digital Connexion,India,7,4345.0,1531.8,2,1,4,120.0,120.0,3,2,0.667,34.5,1
+Lodha,India,1,4000.0,464.0,0,0,1,0,0,0,0,,,0
+Reliance Jio,India,11,3493.0,1151.9,0,0,11,0,0,2,0,,,0
+YTL,Malaysia,12,3102.5,1336.2,1,0,11,500.0,500.0,4,1,0.25,,0
+DayOne,"Indonesia, Malaysia, Singapore",5,3092.0,1376.1,0,1,4,0,0,0,0,,,0
+Sify,India,13,3037.0,1244.5,3,2,8,100.0,100.0,3,0,0.0,,0
+CtrlS,India,25,2746.0,1556.8,7,2,16,1043.0,1043.0,6,5,0.833,6.6,4
+AdaniConneX,"India, Malaysia",12,2537.0,792.9,3,0,9,197.0,197.0,4,1,0.25,,0
+Princeton Digital Group,"India, Indonesia, Malaysia",27,2414.8,1158.1,5,2,20,478.8,478.8,15,3,0.2,19.2,2
+NTT DATA,"India, Indonesia, Malaysia",19,2181.4,1136.7,12,1,6,964.4,964.4,11,9,0.818,29.7,5
+Google,"India, Malaysia, Singapore",15,2128.4,1243.8,2,3,10,28.4,28.4,1,0,,10.3,1
+AirTrunk,"India, Malaysia, Singapore",10,1716.0,565.9,2,0,8,200.0,200.0,4,2,0.5,18.3,1
+STT GDC,"India, Indonesia, Malaysia, Singapore",23,1230.2,562.4,6,4,13,184.0,184.0,6,4,0.667,5.7,3
 Fortune Hospitality,India,3,1200.0,802.8,0,0,3,0,1200.0,0,0,,,0
-Digital Edge,"India, Indonesia, Malaysia",6,1116.0,288.7,1,0,5,23.0,23.0,4,1,0.25,8.8,1
-Bridge Data Centres,Malaysia,6,1064.0,771.3,1,2,3,100.0,800.0,4,2,0.5,30.0,2
-Yotta,India,19,1012.0,215.2,3,1,15,52.0,52.0,11,1,0.091,59.9,1
+Digital Edge,"India, Indonesia",5,1116.0,197.3,1,0,4,23.0,23.0,4,1,0.25,8.8,1
+Bridge Data Centres,Malaysia,6,1064.0,532.6,1,1,4,100.0,500.0,5,2,0.4,58.7,1
 Gamuda,Malaysia,3,1000.0,385.0,0,0,3,0,0,0,0,,,0
-AM Group,India,1,1000.0,124.0,0,0,1,0,0,0,0,,,0
-ETDatacenters,India,1,1000.0,124.0,0,0,1,0,0,0,0,,,0
-not specified,India,1,1000.0,124.0,0,0,1,0,0,0,0,,,0
-Meta,"India, Indonesia",6,956.0,161.0,0,0,6,0,0,2,0,,,0
-EdgeConneX,"India, Indonesia, Malaysia",8,878.0,158.3,1,0,7,33.0,33.0,5,1,0.2,,0
-Vantage Data Centers,Malaysia,7,874.0,589.6,3,2,2,287.0,543.0,5,5,1.0,14.7,2
-Yondr,Malaysia,3,850.0,590.9,1,0,2,550.0,550.0,2,0,,,0
-NCT Alliance,Malaysia,1,800.0,340.8,0,0,1,0,0,0,0,,,0
-L&T Vyoma,"India, Malaysia",10,746.8,211.3,3,0,7,122.0,122.0,3,1,0.333,,0
-BDx,Indonesia,2,740.0,638.2,1,0,1,640.0,640.0,1,0,,,0
-Anant Raj,India,3,696.0,335.2,0,1,2,0,0,0,0,,,0
-ESR,"India, Malaysia",3,630.0,325.9,0,0,3,0,0,0,0,,,0
-DCI Indonesia,Indonesia,4,628.0,41.9,0,0,4,0,0,3,0,0.0,,0
-Telekom Malaysia,Malaysia,3,624.0,321.9,0,0,3,0,560.0,1,0,,,0
-CoreWeave,India,2,600.0,182.4,0,0,2,0,0,0,0,,,0
-CapitaLand,India,10,564.0,214.9,2,1,7,161.0,161.0,2,1,,46.0,1
-Racks Central,Malaysia,1,510.0,81.6,0,0,1,0,0,0,0,,,0
-Salim Group,Indonesia,2,505.0,62.6,0,0,2,0,0,0,0,,,0
-Beacon Data Centers,India,1,500.0,62.0,0,0,1,0,0,0,0,,,0
-Amazon Web Services,India,4,473.0,428.5,0,1,3,0,0,1,0,,,0
-Amazon,India,1,422.0,200.9,0,0,1,0,0,0,0,,,0
-Iron Mountain,India,14,398.1,149.1,2,0,12,90.5,90.5,3,1,0.333,,0
-Vena Nexus (part of the Vena Group),Malaysia,1,350.0,43.4,0,0,1,0,0,0,0,,,0
-Colt DCS,India,4,340.0,88.9,0,1,3,0,0,1,0,,,0
-Nxtra,India,9,315.0,110.9,3,0,6,48.0,48.0,2,1,,,0
-Tillman Global Holdings,India,1,300.0,66.3,0,0,1,0,0,0,0,,,0
-Airtel,India,4,260.0,198.7,0,1,3,0,0,1,1,,,0
-Telkom Indonesia,Indonesia,3,227.0,54.3,1,0,2,21.5,21.5,0,0,,,0
-Bitdeer,Malaysia,5,223.2,36.9,0,0,5,0,0,0,0,,,0
+AM Group,India,1,1000.0,138.0,0,0,1,0,0,0,0,,,0
+TCS HyperVault,India,1,1000.0,508.0,0,0,1,0,0,0,0,,,0
+Amazon Web Services,India,4,895.0,660.1,0,1,3,0,0,1,0,,,0
+EdgeConneX,"India, Indonesia, Malaysia",8,878.0,160.9,1,0,7,33.0,33.0,5,1,0.2,,0
+Yotta,India,18,812.0,202.9,1,1,16,52.0,52.0,11,1,0.091,59.9,1
+NCT Alliance,Malaysia,1,800.0,110.4,0,0,1,0,0,0,0,,,0
+Meta,"India, Indonesia",5,788.0,150.8,0,0,5,0,0,2,0,,,0
+BDx,Indonesia,2,740.0,586.0,0,1,1,0,0,1,0,,,0
+L&T Vyoma,"India, Malaysia",9,716.8,218.8,3,0,6,124.0,124.0,3,1,0.333,,0
+Anant Raj,India,3,696.0,133.6,0,0,3,0,0,0,0,,,0
+DCI Indonesia,Indonesia,4,628.0,47.7,0,0,4,0,0,3,0,0.0,,0
+Vantage Data Centers,Malaysia,6,618.0,367.6,3,1,2,287.0,287.0,4,4,1.0,14.7,1
+CoreWeave,India,2,600.0,187.4,0,0,2,0,0,0,0,,,0
+CapitaLand,India,10,564.0,221.1,2,1,7,161.0,161.0,2,1,,46.0,1
+Racks Central,Malaysia,1,510.0,90.8,0,0,1,0,0,0,0,,,0
+Salim Group,Indonesia,2,505.0,69.7,0,0,2,0,0,0,0,,,0
+Beacon Data Centers,India,1,500.0,69.0,0,0,1,0,0,0,0,,,0
+Vena Nexus (part of the Vena Group),Malaysia,1,350.0,48.3,0,0,1,0,0,0,0,,,0
+Telekom Malaysia,Malaysia,2,344.0,179.4,0,0,2,0,280.0,1,0,,,0
+Nxtra,India,9,315.0,133.0,1,1,7,38.0,38.0,3,2,0.667,,0
+Yondr,Malaysia,2,300.0,53.4,0,0,2,0,0,2,0,,,0
+Tillman Global Holdings,India,1,300.0,73.2,0,0,1,0,0,0,0,,,0
+Colt DCS,India,3,276.0,83.3,0,1,2,0,0,1,0,,,0
+Bitdeer,Malaysia,5,223.2,40.9,0,0,5,0,0,0,0,,,0
+Telkom Indonesia,Indonesia,2,221.5,56.9,1,0,1,21.5,21.5,0,0,,5.7,1
 Equinix,"India, Malaysia",5,200.0,72.2,2,0,3,0,0,1,0,,,0
-Adani Group,India,3,200.0,24.8,0,0,3,0,0,0,0,,,0
+Adani Group,India,3,200.0,27.6,0,0,3,0,0,0,0,,,0
 Digital Bridge-owned AIMS,Malaysia,1,200.0,72.2,0,0,1,0,0,0,0,,,0
-Digital Realty,"Malaysia, Singapore",10,196.0,100.9,4,0,6,79.0,79.0,2,1,,58.3,1
-Hiranandani,India,1,180.0,22.3,0,0,1,0,0,0,0,,,0
-Nxera,"Indonesia, Malaysia, Singapore",5,174.0,118.7,2,2,1,65.0,65.0,4,4,1.0,,0
-STT Global Data Centres India,India,1,100.0,7.9,0,0,1,0,0,0,0,,,0
-UPC Renewables and Volt Data Centers,India,1,100.0,12.4,0,0,1,0,0,0,0,,,0
-UPC Volt (joint venture between UPC Renewables Group and VOLT Data Centers),India,1,100.0,12.4,0,0,1,0,0,0,0,,,0
-Ascendas,India,1,90.0,5.9,0,0,1,0,0,1,0,,,0
-GDS,"Indonesia, Malaysia",2,82.0,5.3,0,0,2,0,0,2,0,,,0
-Techno Digital,India,7,78.0,67.5,1,3,3,36.0,36.0,0,0,,1.3,1
-Microsoft,"India, Malaysia",4,67.0,5.3,1,0,3,0,0,3,1,0.333,56.1,1
-Sinar Mas,Indonesia,3,60.0,4.7,0,0,3,0,0,2,0,,,0
-TCC Concept Limited (NES Data Private Limited),India,1,60.0,7.4,0,0,1,0,0,0,0,,,0
-Web Werks,India,4,39.5,15.1,2,0,2,9.5,9.5,4,2,0.5,,0
-Pi Data Centers,India,2,26.0,3.2,0,0,2,0,0,0,0,,,0
-Edge DC (anak perusahaan Indoninternet),Indonesia,1,23.0,1.8,0,0,1,0,0,1,0,,,0
+Hiranandani,India,1,180.0,24.8,0,0,1,0,0,0,0,,,0
+Nxera,"Indonesia, Malaysia, Singapore",5,174.0,119.2,2,2,1,65.0,65.0,4,4,1.0,,0
+Iron Mountain,India,8,134.8,53.6,1,1,6,5.5,5.5,3,2,0.667,31.4,1
+Digital Realty,"Malaysia, Singapore",9,132.0,38.8,3,0,6,15.0,15.0,1,0,,,0
+UPC Renewables and Volt Data Centers,India,1,100.0,13.8,0,0,1,0,0,0,0,,,0
+UPC Volt (joint venture between UPC Renewables Group and VOLT Data Centers),India,1,100.0,13.8,0,0,1,0,0,0,0,,,0
+Ascendas,India,1,90.0,6.7,0,0,1,0,0,1,0,,,0
+GDS,"Indonesia, Malaysia",2,82.0,6.1,0,0,2,0,0,2,0,,,0
+Techno Digital,India,8,79.0,67.9,1,2,5,36.0,36.0,0,0,,1.3,1
+Microsoft,"India, Malaysia",4,67.0,6.0,1,0,3,0,0,3,1,0.333,56.1,1
+Sinar Mas,Indonesia,3,60.0,5.3,0,0,3,0,0,2,0,,,0
+ESR,India,1,60.0,26.0,0,0,1,0,0,0,0,,,0
+TCC Concept Limited (NES Data Private Limited),India,1,60.0,8.3,0,0,1,0,0,0,0,,,0
+Web Werks,India,4,39.5,15.2,2,0,2,9.5,9.5,4,2,0.5,,0
+Pi Data Centers,India,2,26.0,3.6,0,0,2,0,0,0,0,,,0
+Airtel,India,1,25.0,3.5,0,0,1,0,0,0,0,,,0
+Edge DC (anak perusahaan Indoninternet),Indonesia,1,23.0,2.0,0,0,1,0,0,1,0,,,0
 OneQode,India,1,14.0,13.8,1,0,0,14.0,14.0,0,0,,,0
-RailTel,India,1,10.0,1.0,0,0,1,0,0,0,0,,,0
-Techno Electric & Engineering Company,India,1,10.0,1.2,0,0,1,0,0,0,0,,,0
-Gaw-backed joint venture,Indonesia,1,5.2,0.6,0,0,1,0,0,0,0,,,0
+RailTel,India,1,10.0,1.2,0,0,1,0,0,0,0,,,0
+Techno Electric & Engineering Company,India,1,10.0,0.9,0,0,1,0,0,0,0,,,0
+Gaw-backed joint venture,Indonesia,1,5.2,0.7,0,0,1,0,0,0,0,,,0
 "Mitsui Fudosan Co.,",India,3,0,0.0,0,0,3,0,0,0,0,,,0
-Sime Darby Property,Malaysia,3,0,0.0,1,0,2,0,0,1,1,,12.7,1
-Firmus,Indonesia,2,0,0.0,0,0,2,0,0,0,0,,,0
+Sime Darby Property,Malaysia,3,0,0.0,0,0,3,0,0,1,0,,,0
 Open DC,Malaysia,2,0,0.0,2,0,0,0,0,0,0,,,0
 Adani Infra,India,1,0,0.0,0,0,1,0,0,0,0,,,0
 Avisirah,India,1,0,0.0,0,0,1,0,0,0,0,,,0
@@ -79,19 +74,15 @@ BCEI Malaysia,Malaysia,1,0,0.0,0,0,1,0,0,1,0,,,0
 BP Batam,Indonesia,1,0,0.0,0,0,1,0,0,0,0,,,0
 Blackstone,India,1,0,0.0,0,0,1,0,0,0,0,,,0
 Bridge,Malaysia,1,0,0.0,0,0,1,0,0,1,0,,,0
-China-headquartered construction and engineering company,Malaysia,1,0,0.0,0,0,1,0,0,0,0,,,0
 Firmus Technologies,Indonesia,1,0,0.0,0,0,1,0,0,0,0,,,0
-Iskandar Investment,Malaysia,1,0,0.0,0,1,0,0,0,1,1,,,0
+Iskandar Investment,Malaysia,1,0,0.0,0,0,1,0,0,1,0,,,0
 Keppel,Malaysia,1,0,0.0,0,0,1,0,0,1,0,,,0
 Maxland Bhd's wholly-owned subsidiary Maxland Data,Malaysia,1,0,0.0,0,0,1,0,0,0,0,,,0
 Oracle,Malaysia,1,0,0.0,0,0,1,0,0,0,0,,,0
 PT Indonesia Super Corridor (ISC),Indonesia,1,0,0.0,0,0,1,0,0,1,0,,,0
 Pearl Computing Malaysia,Malaysia,1,0,0.0,0,0,1,0,0,0,0,,,0
 STACK Infrastructure,Malaysia,1,0,0.0,0,0,1,0,0,0,0,,,0
-STT Global Data Centres India Private,India,1,0,0.0,0,0,1,0,0,0,0,,,0
 Serene Sia's Post,Malaysia,1,0,0.0,0,0,1,0,0,0,0,,,0
 Sunway,Malaysia,1,0,0.0,0,0,1,0,0,1,0,,,0
 TREX Energy,India,1,0,0.0,0,0,1,0,0,0,0,,,0
 Tata Communications,India,1,0,0.0,0,0,1,0,0,0,0,,,0
-Uttar Pradesh,India,1,0,0.0,0,0,1,0,0,0,0,,,0
-local construction company,Malaysia,1,0,0.0,0,0,1,0,0,0,0,,,0

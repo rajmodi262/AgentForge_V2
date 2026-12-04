@@ -93,3 +93,30 @@ def test_marking():
     assert mark("number", [1500], {"answer": "About 1.5 GW [S3]"}) and not mark("number", [3], {"answer": "none [S3]"})
     assert mark("cites", ["a1"], {"answer": "", "sources": src}) and not mark("cites", ["b2"], {"answer": "", "sources": src})
     assert mark("refuse", [], {"answer": "Not covered."}) and not mark("refuse", [], {"answer": "No, 5", "sources": src})
+
+
+async def test_messy_questions_get_the_right_filter_or_an_honest_no(tracker, monkeypatch):
+    """The six-person test: these were answered for the whole tracker, for the opposite, or not at all."""
+    _reads_as(monkeypatch, intent="outside")                       # the LLM is no help here: the words have to be enough
+    ans = lambda q: chat.ask(q)                                    # noqa: E731
+    assert (await ans("how many in Maylasia"))["answer"].startswith("2 projects (country: Malaysia")
+    assert (await ans("How many projects are not live?"))["answer"].startswith("3 projects")
+    assert (await ans("How many projects outside India?"))["answer"].startswith("2 projects (not country: India")
+    assert (await ans("How many projects are in India or Malaysia?"))["answer"].startswith("4 projects")
+    assert (await ans("How many projects are between 100 and 500 MW?"))["answer"].startswith("2 projects")
+    assert (await ans("How many projects have no capacity stated?"))["answer"].startswith("1 project ")
+    assert (await ans("Smallest project in India"))["sources"][0]["name"] == "Alpha"
+    assert (await ans("What percentage of projects are live?"))["answer"].startswith("25.0% of projects")
+    assert {s["name"] for s in (await ans("yotta"))["sources"]} == {"Alpha", "Beta"}
+    assert [s["name"] for s in (await ans("fake ones"))["sources"]] == ["Beta"]
+    _reads_as(monkeypatch, intent="count")
+    r = await ans("How many projects have a swimming pool?")       # a condition it can't apply is named, never skipped
+    assert "swimming pool" in r["answer"] and not r["sources"]
+
+
+async def test_questions_about_the_site_are_answered_without_the_llm(tracker, monkeypatch):
+    async def never(*a, **k):
+        raise AssertionError("no LLM needed")
+    monkeypatch.setattr(chat, "structured", never)
+    for q, word in (("hi", "Hello"), ("what is a data centre", "electricity"), ("How is the score calculated?", "reality score"), ("What is TNB?", "Tenaga"), ("\U0001F47B", "words")):
+        assert word in (await chat.ask(q))["answer"]

@@ -16,12 +16,12 @@ PLACES = {
     "Kulai": ("Johor", "Malaysia", 1.6561, 103.6032, ["kulai", "kulaijaya"]),
     "Sedenak": ("Johor", "Malaysia", 1.6870, 103.5460, ["sedenak", "sedenak tech park", "stp"]),
     "Iskandar Puteri": ("Johor", "Malaysia", 1.4250, 103.6420, ["iskandar puteri", "nusajaya", "iskandar"]),
-    "Pasir Gudang": ("Johor", "Malaysia", 1.4700, 103.9030, ["pasir gudang"]),
+    "Pasir Gudang": ("Johor", "Malaysia", 1.4700, 103.9030, ["pasir gudang", "meridin east"]),
     "Kluang": ("Johor", "Malaysia", 2.0251, 103.3328, ["kluang"]),
     "Johor": ("Johor", "Malaysia", 1.8550, 103.5000, ["johor"]),
     "Cyberjaya": ("Selangor", "Malaysia", 2.9213, 101.6559, ["cyberjaya"]),
     "Kuala Lumpur": ("Kuala Lumpur", "Malaysia", 3.1390, 101.6869, ["kuala lumpur", "kl"]),
-    "Selangor": ("Selangor", "Malaysia", 3.0738, 101.5183, ["selangor", "shah alam", "petaling jaya", "puchong", "rawang", "bukit jalil", "klang"]),
+    "Selangor": ("Selangor", "Malaysia", 3.0738, 101.5183, ["selangor", "shah alam", "petaling jaya", "puchong", "rawang", "bukit jalil", "klang", "elmina", "puncak alam", "serendah"]),
     "Negeri Sembilan": ("Negeri Sembilan", "Malaysia", 2.7258, 101.9424, ["negeri sembilan", "nilai", "seremban", "port dickson"]),
     "Kulim": ("Kedah", "Malaysia", 5.3650, 100.5617, ["kulim"]),
     "Penang": ("Penang", "Malaysia", 5.4141, 100.3288, ["penang", "batu kawan"]),
@@ -30,12 +30,12 @@ PLACES = {
     "Mumbai": ("Maharashtra", "India", 19.0760, 72.8777, ["mumbai", "bombay", "chandivali", "powai", "bkc", "thane", "bhiwandi", "palava", "dombivli"]),
     "Pune": ("Maharashtra", "India", 18.5204, 73.8567, ["pune", "chakan", "talegaon", "hinjewadi"]),
     "Chennai": ("Tamil Nadu", "India", 13.0827, 80.2707, ["chennai", "ambattur", "siruseri", "sriperumbudur", "oragadam", "kanchipuram"]),
-    "Hyderabad": ("Telangana", "India", 17.3850, 78.4867, ["hyderabad", "shamshabad", "medchal", "gachibowli"]),
+    "Hyderabad": ("Telangana", "India", 17.3850, 78.4867, ["hyderabad", "bharat future city", "chandanvelly", "chandan valley", "elkatta", "shadnagar", "shamshabad", "medchal", "gachibowli"]),
     "Noida": ("Uttar Pradesh", "India", 28.5355, 77.3910, ["noida", "greater noida", "yamuna expressway"]),
     "Delhi NCR": ("Delhi", "India", 28.6139, 77.2090, ["delhi", "new delhi", "gurugram", "gurgaon", "ncr", "faridabad"]),
     "Bengaluru": ("Karnataka", "India", 12.9716, 77.5946, ["bengaluru", "bangalore", "whitefield"]),
-    "Kolkata": ("West Bengal", "India", 22.5726, 88.3639, ["kolkata", "calcutta", "new town", "rajarhat"]),
-    "Visakhapatnam": ("Andhra Pradesh", "India", 17.6868, 83.2185, ["visakhapatnam", "vizag"]),
+    "Kolkata": ("West Bengal", "India", 22.5726, 88.3639, ["kolkata", "calcutta", "new town", "rajarhat", "east india", "eastern india"]),
+    "Visakhapatnam": ("Andhra Pradesh", "India", 17.6868, 83.2185, ["visakhapatnam", "vishakhapatnam", "vizag", "madhurawada", "paradesipalem", "rambilli", "anakapalle", "anakapalli", "google ai hub", "google ai data center campus", "google cloud india ai hub"]),
     "Ahmedabad": ("Gujarat", "India", 23.0225, 72.5714, ["ahmedabad", "gift city", "gandhinagar", "dholera"]),
     "Jamnagar": ("Gujarat", "India", 22.4707, 70.0577, ["jamnagar"]),
     "Lucknow": ("Uttar Pradesh", "India", 26.8467, 80.9462, ["lucknow"]),
@@ -43,6 +43,11 @@ PLACES = {
     "Patna": ("Bihar", "India", 25.5941, 85.1376, ["patna", "patliputra"]),
     "Bodh Gaya": ("Bihar", "India", 24.6961, 84.9870, ["bodh gaya", "bodhgaya"]),
     "Bhubaneswar": ("Odisha", "India", 20.2961, 85.8245, ["bhubaneswar"]),
+    "Prayagraj": ("Uttar Pradesh", "India", 25.4358, 81.8463, ["prayagraj", "allahabad"]),
+    "Nagpur": ("Maharashtra", "India", 21.1458, 79.0882, ["nagpur"]),
+    "Indore": ("Madhya Pradesh", "India", 22.7196, 75.8577, ["indore"]),
+    "Raipur": ("Chhattisgarh", "India", 21.2514, 81.6296, ["raipur"]),
+    "Coimbatore": ("Tamil Nadu", "India", 11.0168, 76.9558, ["coimbatore"]),
     "Jaipur": ("Rajasthan", "India", 26.9124, 75.7873, ["jaipur"]),
     # Singapore — named districts only; the bare word "Singapore" is a country-level fallback (below),
     # because Johor articles mention Singapore constantly
@@ -66,6 +71,7 @@ _ALIAS = sorted(((a, canon) for canon, v in PLACES.items() for a in v[4]), key=l
 # State-level fallbacks for India: used only when no city is named anywhere ("25 acres in Andhra Pradesh").
 # Kept apart from PLACES so a state name can never outrank a city in the same sentence.
 STATES = {
+    "Madhya Pradesh": ("Madhya Pradesh", "India", 23.4733, 77.9470, ["madhya pradesh", "bhopal"]),
     "Andhra Pradesh": ("Andhra Pradesh", "India", 15.9129, 79.7400, ["andhra pradesh", "anakapalli", "amaravati"]),
     "Maharashtra": ("Maharashtra", "India", 19.7515, 75.7139, ["maharashtra"]),
     "Tamil Nadu": ("Tamil Nadu", "India", 11.1271, 78.6569, ["tamil nadu"]),
@@ -93,12 +99,20 @@ def resolve_place(*texts: Optional[str]) -> Optional[str]:
     return None
 
 
+_DATELINE = re.compile(r"^\W*[A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+)?(?:, [A-Z][a-z]+\.? \d{1,2})?(?: \([A-Za-z ]+\))?\s?(?::| [-–—] )")
+
+
+def without_dateline(sentence: str) -> str:
+    """"New Delhi: Digital Connexion will build in Vizag": where the reporter sat, not where the project is."""
+    return _DATELINE.sub("", sentence, count=1)
+
+
 _IN = re.compile(r"\bindia\b|\bindian\b|₹|\brs\.?\s?\d|\bcrore\b|\blakh\b|maharashtra|tamil nadu|telangana|uttar pradesh|karnataka", re.I)
 _MY = re.compile(r"\bmalaysia\b|\bmalaysian\b|\bringgit\b|\brm\s?\d|\bjohor\b|selangor|\btnb\b|tenaga nasional|bursa", re.I)
 _SG = re.compile(r"\bsingapore\b(?![- ]?(?:based|headquartered|listed|incorporated)|'s|’s)|\bsingaporean\b|\bs\$\s?\d|\bsgd\b|\bimda\b|\bedb\b|\bsp group\b|\bjurong\b|\btuas\b|\bloyang\b", re.I)
 _ID = re.compile(r"\bindonesia\b|\bindonesian\b|\brupiah\b|\brp\s?\d|\bjakarta\b|\bbatam\b|\bbekasi\b|\bcikarang\b|\bpln\b|\bbkpm\b", re.I)
 SIGNALS = {"India": _IN, "Malaysia": _MY, "Singapore": _SG, "Indonesia": _ID}
-_OTHER = re.compile(r"\b(thailand|bangkok|vietnam|philippines|japan|australia|australian|aud|a\$|united states|u\.s\.|europe|finland|nurmij\w*|sweden|norway|denmark|ireland|germany|netherlands|spain|united kingdom|hong kong|china|taiwan|korea|philippine|manila|tokyo|saitama|osaka|trinidad|tobago|seoul|pohang|sydney|melbourne|texas|virginia|oregon|ohio|arizona|wyoming|idaho|nevada|indiana|louisiana|tennessee|wisconsin|michigan|pennsylvania|new jersey|california|illinois|iowa|london|uk|france|paris|frankfurt|amsterdam|dublin|madrid|italy|milan|cordoba|argentina|brazil|chile|mexico|canada|saudi|uae|dubai|abu dhabi|qatar|africa|nigeria|kenya)\b", re.I)
+_OTHER = re.compile(r"\b(thailand|bangkok|vietnam|philippines|japan|australia|australian|aud|a\$|united states|u\.s\.|europe|finland|nurmij\w*|sweden|norway|denmark|ireland|germany|netherlands|spain|united kingdom|hong kong|china|taiwan|korea|philippine|manila|tokyo|saitama|osaka|trinidad|tobago|seoul|pohang|sydney|melbourne|texas|virginia|oregon|ohio|arizona|dallas|atlanta|phoenix|chicago|toronto|santa clara|wyoming|idaho|nevada|indiana|louisiana|tennessee|wisconsin|michigan|pennsylvania|new jersey|california|illinois|iowa|london|uk|france|paris|frankfurt|amsterdam|dublin|madrid|italy|milan|cordoba|argentina|brazil|chile|mexico|canada|alberta|ontario|saudi|uae|dubai|abu dhabi|eecd?|rais|qatar|africa|nigeria|kenya|fife|scotland|scottish|wales|silicon valley|launceston|tasmania|hillsboro|incheon|seoul)\b", re.I)
 
 
 def infer_country(*texts: Optional[str]) -> Optional[str]:

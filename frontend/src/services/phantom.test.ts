@@ -3,7 +3,7 @@
  * and requests that carry the sign-in token.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fmtMW, pct, scoreColor, phantom, demoFile, WS_BASE } from './phantom';
+import { fmtMW, pct, scoreColor, phantom, matches, demoFile, WS_BASE, type PhProject } from './phantom';
 import { API_BASE } from './api';
 
 const mockFetch = vi.fn();
@@ -24,7 +24,7 @@ describe('formatting', () => {
   });
 
   it('score colours follow the report bands: likely ≥70%, at risk 45–70%, phantom risk <45%', () => {
-    const [green, amber, red] = ['#10b981', '#f59e0b', '#ef4444'];
+    const [green, amber, red] = ['#2F5FA8', '#6B6E9E', '#A3452A']; // likely, at risk, phantom risk
     expect(scoreColor(0.7)).toBe(green);
     expect(scoreColor(0.69)).toBe(amber);
     expect(scoreColor(0.45)).toBe(amber);
@@ -42,13 +42,12 @@ describe('requests', () => {
     localStorage.clear();
   });
 
-  it('sends the token and hits the phantom API', async () => {
-    localStorage.setItem('agentforge_token', 'tok');
+  it('sends the session cookie and hits the phantom API', async () => {
     mockFetch.mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ total: 0, projects: [] }) });
     await phantom.projects('?country=India');
     const [url, opts] = mockFetch.mock.calls[0];
     expect(url).toBe(`${API_BASE}/phantom/projects?country=India`);
-    expect(opts.headers.Authorization).toBe('Bearer tok');
+    expect(opts.credentials).toBe('include');
   });
 
   it('turns a server error into a readable message', async () => {
@@ -66,5 +65,14 @@ describe('requests', () => {
     expect(JSON.parse(opts.body)).toEqual({ region: 'india', max_rounds: 2 });
     expect(WS_BASE.startsWith('ws')).toBe(true);
     expect(WS_BASE.endsWith('/api/v1')).toBe(false);
+  });
+});
+
+describe('search', () => {
+  it('finds a project by any mix of words, and by the names people use', () => {
+    const p = { name: 'Yotta D1', developer: 'Yotta', city: 'Bengaluru', state: 'Karnataka', country: 'India', stage_name: 'LIVE' } as PhProject;
+    expect(matches(p, 'yotta bangalore live')).toBe(true);
+    expect(matches(p, 'yotta mumbai')).toBe(false);
+    expect(matches(p, '')).toBe(true);
   });
 });

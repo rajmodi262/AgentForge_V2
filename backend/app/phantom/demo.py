@@ -22,9 +22,9 @@ def file_name(path: str) -> str:
 
 def paths(project_ids: list, countries: list) -> list:
     """Every GET the front end can make."""
-    return (["/summary", "/projects", "/projects?limit=1000", "/signals", "/power", "/model", "/timeline", "/backtest", "/merge-candidates", "/autopilot",
+    return (["/summary", "/projects?limit=1000", "/signals", "/power", "/model", "/timeline", "/backtest", "/merge-candidates", "/autopilot",
              "/developers?min_projects=1&limit=300", "/developers?min_projects=3&limit=300"]
-            + [f"/projects?country={c}" for c in countries] + [f"/power?country={c}" for c in countries]
+            + [f"/power?country={c}" for c in countries]
             + [f"/who-to-call?segment={s}&limit=8" for s in ("power", "electrical", "cooling")]
             + [f"/projects/{i}" for i in project_ids])
 

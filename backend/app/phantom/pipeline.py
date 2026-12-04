@@ -19,6 +19,7 @@ import asyncio
 import uuid
 import logging
 import operator
+import re
 from datetime import datetime, timezone
 from typing import Annotated, Any, Dict, List, Optional, TypedDict
 
@@ -27,10 +28,10 @@ from langgraph.graph import END, START, StateGraph
 from app.database import SessionLocal
 from app.phantom import score as S
 from app.phantom.extract import MAX_CHARS, extract_article, gazetteer_developer, mine_evidence, project_sentences, upgrade_events
-from app.phantom.geo import coords, infer_country
+from app.phantom.geo import coords, infer_country, resolve_place, without_dateline
 from app.phantom.models import PhAnomaly, PhArticle, PhEvidence, PhMention, PhProject, PhRun
 from app.phantom.power import drop_shared, mine_power
-from app.phantom.resolve import code_country, facility_code, resolve
+from app.phantom.resolve import canonical_developer, code_country, facility_code, name_core, resolve
 from app.phantom.verify import event_fits, norm, quote_found
 from app.phantom.sources import REGIONS, fetch_all, search, seed_queries
 from app.phantom.store import pending_articles, save_articles, save_mentions
@@ -40,6 +41,25 @@ logger = logging.getLogger(__name__)
 
 
 # ───────────────────────── deterministic rebuild ─────────────────────────
+
+_WHOLE_COMPANY = re.compile(r"\b(?:the (?:firm|company|group|platform)|total|overall|combined|aggregate|portfolio|across)\b", re.I)
+
+
+def company_total(d: Dict[str, Any], body: str) -> bool:
+    """"The firm will create capacity of almost 4 GW", on a mention named only after the developer, is the company's target, not a site's size."""
+    cap = (d.get("capacity_text") or "").strip()
+    core = set(name_core(d.get("project_name"), canonical_developer(d.get("developer"))).split())
+    if (d.get("capacity_mw") or 0) < 1000 or facility_code(d.get("project_name")) or core - {"datacenters", "datacenter", "datacentres", "datacentre"}:
+        return False
+    said = [s for s in re.split(r"(?<=[.!?])\s+|\n+", body) if cap.lower() in s.lower()]
+    return bool(said) and all(_WHOLE_COMPANY.search(s) and not resolve_place(s) for s in said)
+
+
+def own_row(name: Optional[str], sentence: str) -> str:
+    """In a table flattened to one line, only the cells after the project's own name are about it."""
+    at = sentence.lower().find((name or "").lower()) if name else -1
+    return sentence[at:at + 220] if at >= 0 and sentence.count("|") >= 3 else sentence
+
 
 def _load_mentions(db) -> List[Dict[str, Any]]:
     rows = db.query(PhMention, PhArticle).join(PhArticle, PhMention.article_id == PhArticle.id).all()
@@ -52,7 +72,8 @@ def _load_mentions(db) -> List[Dict[str, Any]]:
         if not body and d.get("_frozen"):
             # Seeded snapshot (app/phantom/seed.py): article bodies are not redistributed, so there is
             # nothing to re-check against — use the events as they were verified when exported.
-            out.append({"id": m.id, "data": d, "published": a.published_at, "article_id": a.id, "text_kind": a.text_kind})
+            out.append({"id": m.id, "data": d, "published": a.published_at, "article_id": a.id, "text_kind": a.text_kind,
+                        "title": a.title, "source": a.source})
             continue
         # Re-verify stored LLM events with today's rules (stricter rules apply retroactively)
         tn = norm(body)
@@ -64,7 +85,9 @@ def _load_mentions(db) -> List[Dict[str, Any]]:
                 d["developer"], d["_developer_from"] = dev, "gazetteer"
         llm_events = llm_events + upgrade_events(llm_events)
         d["events"] = llm_events + mine_evidence({**d, "events": llm_events}, body)
-        d["context"] = project_sentences(d, body)[:3]
+        d["context"] = [own_row(d.get("project_name"), without_dateline(s)) for s in project_sentences(d, body)[:3]]
+        if company_total(d, body):
+            d["capacity_mw"] = d["capacity_text"] = None
         d["power_facts"] = mine_power(d, body)   # deterministic, re-mined on every rebuild like the evidence
         # the mention's own place first, then the article as a whole
         own = infer_country(d.get("city"), d.get("state"), d.get("project_name"), *(d.get("context") or []))
@@ -74,7 +97,8 @@ def _load_mentions(db) -> List[Dict[str, Any]]:
             d["country"] = inferred  # trust evidence over the model's guess (it said "Indonesia" for Jakarta correctly too)
         elif d.get("country") not in {r["country"] for r in REGIONS.values()}:
             d["country"] = d.get("country")  # out of scope — dropped later
-        out.append({"id": m.id, "data": d, "published": a.published_at, "article_id": a.id, "text_kind": a.text_kind})
+        out.append({"id": m.id, "data": d, "published": a.published_at, "article_id": a.id, "text_kind": a.text_kind,
+                    "title": a.title, "source": a.source})
     # one article, several projects: a power sentence credited to more than one of them is kept only where it points
     by_article: Dict[Any, List[Dict[str, Any]]] = {}
     for row in out:
@@ -124,7 +148,7 @@ def rebuild_projects() -> Dict[str, Any]:
                 power=c.get("power"),
                 stage=stage, reality_score=reality, score_breakdown=breakdown,
                 weakest_assumption=f"{weak['assumption']} (would lift the score by {round(weak['uplift'] * 100)} pts)" if weak["uplift"] else weak["assumption"],
-                call_segments=S.who_to_call(c, reality, now), n_sources=len(c["article_ids"]),
+                call_segments=S.who_to_call(c, reality, now), n_sources=c.get("publishers") or len(c["article_ids"]),
                 first_seen=c["first_seen"], last_seen=c["last_seen"], debate=old_debates.get(c["name"]),
             )
             db.add(proj)

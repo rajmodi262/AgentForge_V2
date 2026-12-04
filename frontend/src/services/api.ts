@@ -37,17 +37,18 @@ export interface WorkflowStartResponse {
   websocket_url: string;
 }
 
-// --- Auth Token Management ---
-function getToken(): string | null {
-  return localStorage.getItem('agentforge_token');
-}
+// --- Session ---
+// The token lives in an httpOnly cookie set by the server, so page scripts never see it.
+// SIGNED_IN is only a hint for routing ("try /auth/me"); it grants nothing.
+export const SIGNED_IN = 'ph_signed_in';
+localStorage.removeItem('agentforge_token');   // tokens stored by older versions
 
-function setToken(token: string): void {
-  localStorage.setItem('agentforge_token', token);
+function markSignedIn(): void {
+  localStorage.setItem(SIGNED_IN, '1');
 }
 
 function clearToken(): void {
-  localStorage.removeItem('agentforge_token');
+  localStorage.removeItem(SIGNED_IN);
 }
 
 // --- Core Fetch Wrapper ---
@@ -55,19 +56,15 @@ async function apiFetch<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const token = getToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string> || {}),
   };
 
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers,
+    credentials: 'include',
   });
 
   if (!response.ok) {
@@ -80,7 +77,7 @@ async function apiFetch<T>(
     let detail = 'An error occurred';
     try {
       const errorBody = await response.json();
-      detail = errorBody.detail || detail;
+      detail = errorText(errorBody) || detail;
     } catch {
       // response body might not be JSON
     }
@@ -92,13 +89,25 @@ async function apiFetch<T>(
   return response.json();
 }
 
+/** The server sends `detail` as a sentence, or as a list of {loc, msg} when the input is invalid (422). Screens need one sentence. */
+export function errorText(body: { detail?: unknown } | null): string {
+  const d = body?.detail;
+  if (typeof d === 'string') return d;
+  if (!Array.isArray(d)) return '';
+  return d.map((e: { loc?: unknown[]; msg?: string }) => {
+    const msg = (e.msg || 'Invalid input').replace(/^Value error, /, '');
+    const field = e.loc?.[e.loc.length - 1];
+    return typeof field === 'string' && field !== 'body' && !msg.toLowerCase().includes(field.toLowerCase()) ? `${field.replace(/_/g, ' ')}: ${msg}` : msg;
+  }).join('. ');
+}
+
 // --- Auth API ---
 export async function register(email: string, password: string, name?: string) {
   const data = await apiFetch<{ access_token: string; token_type: string }>('/auth/register', {
     method: 'POST',
     body: JSON.stringify({ email, password, name }),
   });
-  setToken(data.access_token);
+  markSignedIn();
   return data;
 }
 
@@ -107,12 +116,14 @@ export async function login(email: string, password: string) {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   });
-  setToken(data.access_token);
+  markSignedIn();
   return data;
 }
 
 export function logout() {
   clearToken();
+  // the server clears the cookie; if it is unreachable the cookie simply expires
+  fetch(`${API_BASE}/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
 }
 
 export async function getMe(): Promise<User> {
@@ -120,5 +131,5 @@ export async function getMe(): Promise<User> {
 }
 
 export function isAuthenticated(): boolean {
-  return !!getToken();
+  return localStorage.getItem(SIGNED_IN) === '1';
 }

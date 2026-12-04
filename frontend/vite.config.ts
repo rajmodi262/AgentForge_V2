@@ -8,7 +8,7 @@ export default defineConfig({
     // Dedicated port for AgentForge so it never collides with other Vite
     // projects on the default 5173. strictPort fails loudly instead of
     // silently drifting to the next free port.
-    port: 5180,
+    port: Number(process.env.PORT) || 5180,
     strictPort: true,
     host: true
   }

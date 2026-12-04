@@ -2,8 +2,8 @@
  * Phantom Hunter — the Investigator on one project: start it, watch each step arrive.
  */
 import { useEffect, useRef, useState } from 'react';
-import { colors, radii } from '../styles/tokens';
-import { card, mono, H } from './phantomUi';
+import { colors } from '../styles/tokens';
+import { card, H, pill, Icon } from './phantomUi';
 import { bench, pct, WS_BASE, type TraceStep } from '../services/phantom';
 
 export default function InvestigatorCard({ projectId, weakest, onDone }: { projectId: string; weakest: string | null; onDone: () => void }) {
@@ -30,32 +30,32 @@ export default function InvestigatorCard({ projectId, weakest, onDone }: { proje
   };
 
   return (
-    <div style={{ ...card, marginBottom: 16 }}>
+    <div style={card}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <H note="one agent goes after this project's weakest assumption, then stops on its own">🔎 Investigator</H>
-        <button onClick={start} disabled={status === 'running'} style={{ padding: '0.45rem 0.9rem', borderRadius: radii.md, border: 'none', background: status === 'running' ? 'rgba(255,255,255,0.06)' : 'linear-gradient(135deg,#7c3aed,#06b6d4)', color: '#fff', cursor: status === 'running' ? 'wait' : 'pointer', fontWeight: 600, fontFamily: 'inherit' }}>
-          {status === 'running' ? 'Investigating…' : steps.length ? '↻ Investigate again' : '▶ Investigate'}
+        <H note="one agent goes after this project's weakest assumption, then stops on its own">Investigator</H>
+        <button onClick={start} disabled={status === 'running'} style={{ ...pill('primary'), cursor: status === 'running' ? 'wait' : 'pointer', opacity: status === 'running' ? 0.6 : 1 }}>
+          <Icon name="play" size={14} />{status === 'running' ? 'Investigating…' : steps.length ? 'Investigate again' : 'Investigate'}
         </button>
       </div>
-      {status === 'idle' && !steps.length && <div style={{ fontSize: 13, color: colors.textDim }}>It will try to settle: <i>{weakest || 'the weakest assumption'}</i>. Free news search, the same extractor and verifier as the hunt; a few minutes on the local model.</div>}
+      {status === 'idle' && !steps.length && <div style={{ fontSize: 13.5, color: colors.textMuted, lineHeight: 1.55 }}>It will try to settle: <i>{weakest || 'the weakest assumption'}</i>. It searches free news sources and reads them with the same checks as the hunt, using a free AI model that runs on this computer (no paid service). It takes a few minutes; you can leave the page and come back.</div>}
       {err && <div style={{ color: colors.error, fontSize: 13 }}>{err}</div>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
         {steps.map((s, i) => {
           const r = s.result as Record<string, number | string> | string | null;
           return (
-            <div key={i} style={{ borderLeft: `3px solid ${s.action === 'stop' ? colors.textDark : s.action.startsWith('search') ? '#a78bfa' : '#22d3ee'}`, paddingLeft: 12 }}>
-              <div style={{ fontSize: 13 }}><span style={{ fontFamily: mono, fontSize: 11, color: colors.textDim }}>STEP {s.step}</span> {s.thought}</div>
-              <div style={{ fontFamily: mono, fontSize: 12, color: colors.secondary, marginTop: 2 }}>{s.action}</div>
+            <div key={i} style={{ borderLeft: `3px solid ${s.action === 'stop' ? colors.lavender : s.action.startsWith('search') ? colors.peach : colors.blue}`, paddingLeft: 12 }}>
+              <div style={{ fontSize: 13 }}><span style={{ fontSize: 12, fontWeight: 600, color: colors.textMuted }}>Step {s.step}</span> {s.thought}</div>
+              <div style={{ fontSize: 12.5, color: colors.blueDeep, fontWeight: 600, marginTop: 2 }}>{s.action}</div>
               {r && typeof r === 'object' && (
-                <div style={{ fontSize: 11.5, color: colors.textDim, marginTop: 2 }}>
-                  {r.results} results · {r.new_articles} new articles · {r.read} read · {r.mentions} verified mentions{r.score_after != null && <> · score now <b style={{ color: '#fff' }}>{pct(Number(r.score_after))}</b></>}
+                <div style={{ fontSize: 12.5, color: colors.textMuted, marginTop: 2 }}>
+                  {r.results} results · {r.new_articles} new articles · {r.read} read · {r.mentions} verified mentions{r.score_after != null && <> · score now <b style={{ color: colors.ink }}>{pct(Number(r.score_after))}</b></>}
                 </div>
               )}
               {typeof r === 'string' && <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 2 }}>{r}</div>}
             </div>
           );
         })}
-        {status === 'running' && <div style={{ fontSize: 12, color: colors.textDim }}>working…</div>}
+        {status === 'running' && <div style={{ fontSize: 12.5, color: colors.textMuted }} role="status">working…</div>}
         {status === 'failed' && <div style={{ fontSize: 12, color: colors.error }}>The investigation failed — see the server log.</div>}
       </div>
     </div>

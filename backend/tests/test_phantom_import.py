@@ -48,6 +48,6 @@ def test_investigator_plans_the_search_its_weakest_assumption_needs_and_widens_a
 def test_a_facility_code_wins_and_an_unknown_country_is_not_called_out_of_scope():
     tracked = [_t(1, "AirTrunk Big Watt PowerHouse", "AirTrunk", "Johor", 150, 0.2, "Malaysia"),
                _t(2, "AirTrunk JHB1", "AirTrunk", "Johor Bahru", 150, 0.9, "Malaysia")]
-    a, b = I.match(I.parse("name,developer,city,country,mw\nJHB1,AirTrunk,Johor,Malaysia,150\nMega campus,Someone,Nagpur,,500\n"), tracked)["rows"]
+    a, b = I.match(I.parse("name,developer,city,country,mw\nJHB1,AirTrunk,Johor,Malaysia,150\nMega campus,Someone,Dehradun,,500\n"), tracked)["rows"]
     assert a["matched"] and a["project_id"] == "p2"
     assert not b["matched"] and b["in_scope"] is None

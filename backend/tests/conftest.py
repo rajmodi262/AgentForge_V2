@@ -86,6 +86,7 @@ def auth_headers(client):
     })
     assert response.status_code == 200, f"Registration failed: {response.text}"
     token = response.json()["access_token"]
+    client.cookies.clear()   # tests sign in with the header only, so a request without it is really signed out
     return {"Authorization": f"Bearer {token}"}
 
 

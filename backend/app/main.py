@@ -107,6 +107,16 @@ app.add_middleware(
     expose_headers=["X-Request-ID"],  # Allow frontend to read request ID
 )
 
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
+
+
 # Include API routes
 app.include_router(api_router, prefix="/api/v1")
 

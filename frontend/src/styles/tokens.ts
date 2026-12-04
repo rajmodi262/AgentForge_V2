@@ -6,54 +6,68 @@
  */
 
 // ─────────── Colors ───────────
+// Palette: Powder Blue #8DB9F0, Soft Lavender White #E9E8F8, Warm Sunset Peach #F5B69E.
+// The three are pastels (about 2:1 on white), so they are fills only; text uses ink or the deep shades.
 export const colors = {
-  // Brand
-  primary: '#7c3aed',
-  primaryDark: '#6d28d9',
-  primaryGlow: 'rgba(124, 58, 237, 0.15)',
-  secondary: '#06b6d4',
-  accent: '#f59e0b',
+  // The palette
+  blue: '#8DB9F0',
+  lavender: '#E9E8F8',
+  peach: '#F5B69E',
+  ink: '#1F2147',
+  blueDeep: '#2F5FA8',   // text-safe shade of the blue
+  peachDeep: '#A3452A',  // text-safe shade of the peach
+  blueTint: 'rgba(141,185,240,0.22)',
+  peachTint: 'rgba(245,182,158,0.28)',
 
-  // Accent
-  cyan: '#06b6d4',
-  emerald: '#10b981',
-  amber: '#f59e0b',
-  rose: '#ef4444',
-  error: '#ef4444',
+  // Brand (old names kept so every page keeps working)
+  primary: '#8DB9F0',
+  primaryDark: '#2F5FA8',
+  primaryGlow: 'rgba(141,185,240,0.25)',
+  secondary: '#2F5FA8',
+  accent: '#F5B69E',
+
+  // Semantic: "good" is the deep blue, "warning" and "bad" are the deep peach
+  cyan: '#2F5FA8',
+  emerald: '#2F5FA8',
+  amber: '#A3452A',
+  rose: '#A3452A',
+  error: '#A3452A',
 
   // Neutrals
-  white: '#ffffff',
-  text: '#e2e8f0',
-  textMuted: '#94a3b8',
-  textDim: '#64748b',
-  textDark: '#475569',
+  white: '#FFFFFF',
+  text: '#1F2147',
+  textMuted: '#4A4D78',
+  textDim: '#5E6189',
+  textDark: '#6B6E9E',
 
   // Surfaces
-  bg: '#0a0a0f',
-  bgPage: '#0a0a0f',
-  bgCard: 'rgba(255,255,255,0.03)',
-  bgCardHover: 'rgba(255,255,255,0.06)',
-  bgInput: 'rgba(255,255,255,0.05)',
-  border: 'rgba(255,255,255,0.07)',
-  borderLight: 'rgba(255,255,255,0.1)',
-  borderHover: 'rgba(255,255,255,0.15)',
+  bg: '#E9E8F8',
+  bgPage: '#E9E8F8',
+  bgCard: 'rgba(255,255,255,0.8)',   // frosted glass over the glowing page
+  bgCardHover: '#F6F5FD',
+  bgInput: '#F6F5FD',
+  border: 'rgba(31,33,71,0.08)',
+  borderLight: 'rgba(31,33,71,0.12)',
+  borderHover: 'rgba(31,33,71,0.2)',
 
   // Status
-  successBg: 'rgba(16,185,129,0.15)',
-  successText: '#10b981',
-  errorBg: 'rgba(239,68,68,0.15)',
-  errorText: '#ef4444',
-  warningBg: 'rgba(245,158,11,0.15)',
-  warningText: '#f59e0b',
+  successBg: 'rgba(141,185,240,0.25)',
+  successText: '#2F5FA8',
+  errorBg: 'rgba(245,182,158,0.35)',
+  errorText: '#A3452A',
+  warningBg: 'rgba(245,182,158,0.25)',
+  warningText: '#A3452A',
 } as const;
+
+export const shadow = '0 1px 2px rgba(31,33,71,0.04), 0 8px 24px rgba(31,33,71,0.06)';
 
 // ─────────── Gradients ───────────
 export const gradients = {
-  primary: 'linear-gradient(135deg, #7c3aed, #6d28d9)',
-  hero: 'linear-gradient(135deg, #7c3aed, #06b6d4)',
-  bar: 'linear-gradient(90deg, #7c3aed, #06b6d4)',
-  glass: 'linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02))',
-  background: 'linear-gradient(180deg, #0a0a0f 0%, #0f0a1a 100%)',
+  primary: 'linear-gradient(135deg, #8DB9F0, #7AA8E6)',
+  hero: 'linear-gradient(135deg, #1F2147, #2F5FA8)',
+  bar: 'linear-gradient(90deg, #8DB9F0, #2F5FA8)',
+  glass: 'linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7))',
+  background: 'linear-gradient(180deg, #DCE7F8 0%, #E9E8F8 360px)',
 } as const;
 
 // ─────────── Typography ───────────
@@ -94,8 +108,8 @@ export const spacing = {
 export const radii = {
   sm: '0.4rem',
   md: '0.75rem',
-  lg: '1rem',
-  pill: '1rem',
+  lg: '22px',
+  pill: '999px',
   full: '50%',
 } as const;
 
@@ -106,6 +120,7 @@ export const cardStyle: React.CSSProperties = {
   border: `1px solid ${colors.border}`,
   borderRadius: radii.lg,
   padding: spacing.xl,
+  boxShadow: shadow,
 };
 
 export const metricStyle: React.CSSProperties = {
@@ -132,10 +147,10 @@ export const selectStyle: React.CSSProperties = {
 
 export const buttonPrimary: React.CSSProperties = {
   padding: '0.4rem 0.8rem',
-  background: gradients.primary,
+  background: colors.blue,
   border: 'none',
-  borderRadius: radii.sm,
-  color: colors.white,
+  borderRadius: radii.pill,
+  color: colors.ink,
   fontSize: typography.small,
   fontWeight: typography.semibold,
   cursor: 'pointer',

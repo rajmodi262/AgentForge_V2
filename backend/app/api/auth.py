@@ -8,7 +8,7 @@ Security hardened:
 
 import logging
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 from jose import jwt, JWTError
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -53,14 +53,27 @@ def create_token(user_id: str) -> str:
     return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
 
 
+COOKIE = "ph_session"
+
+
+def set_session(response: Response, token: str) -> None:
+    """The browser keeps the token in an httpOnly cookie, out of reach of page scripts."""
+    response.set_cookie(
+        COOKIE, token, httponly=True, samesite="lax", path="/",
+        secure=settings.environment.lower() == "production",
+        max_age=settings.jwt_expiration_minutes * 60,
+    )
+
+
 def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db),
 ) -> User:
-    """Dependency: extract and validate user from JWT token."""
-    if credentials is None:
+    """Dependency: extract and validate user from JWT token (Bearer header for API clients, else the session cookie)."""
+    token = credentials.credentials if credentials else request.cookies.get(COOKIE)
+    if not token:
         raise HTTPException(status_code=401, detail="Authentication required")
-    token = credentials.credentials
     try:
         payload = jwt.decode(token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
         user_id = payload.get("sub")
@@ -76,23 +89,24 @@ def get_current_user(
 
 
 def get_optional_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db),
 ) -> User | None:
     """Dependency: returns user if authenticated, None if not.
     Used for endpoints that work for both authenticated and anonymous users.
     """
-    if credentials is None:
+    if credentials is None and COOKIE not in request.cookies:
         return None
     try:
-        return get_current_user(credentials, db)
+        return get_current_user(request, credentials, db)
     except HTTPException:
         return None
 
 
 @router.post("/register", response_model=TokenResponse)
 @limiter.limit("5/minute")
-def register(request: Request, body: RegisterRequest, db: Session = Depends(get_db)):
+def register(request: Request, response: Response, body: RegisterRequest, db: Session = Depends(get_db)):
     """Register a new user."""
     # Check if email already exists
     existing = db.query(User).filter(User.email == body.email.lower().strip()).first()
@@ -110,19 +124,28 @@ def register(request: Request, body: RegisterRequest, db: Session = Depends(get_
     db.refresh(user)
 
     token = create_token(str(user.id))
+    set_session(response, token)
     return TokenResponse(access_token=token)
 
 
 @router.post("/login", response_model=TokenResponse)
 @limiter.limit("10/minute")
-def login(request: Request, body: LoginRequest, db: Session = Depends(get_db)):
+def login(request: Request, response: Response, body: LoginRequest, db: Session = Depends(get_db)):
     """Login with email and password."""
     user = db.query(User).filter(User.email == body.email.lower().strip()).first()
     if not user or not verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
     token = create_token(str(user.id))
+    set_session(response, token)
     return TokenResponse(access_token=token)
+
+
+@router.post("/logout")
+def logout(response: Response):
+    """Sign out: the browser drops the session cookie."""
+    response.delete_cookie(COOKIE, path="/")
+    return {"signed_out": True}
 
 
 @router.get("/me", response_model=UserResponse)

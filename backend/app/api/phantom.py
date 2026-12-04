@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from app.api.auth import get_current_user
 from app.database import get_db
 from app.models.db_models import User
-from app.phantom.models import PhAnomaly, PhArticle, PhEvidence, PhFeedback, PhMention, PhProject, PhRun
+from app.phantom.models import PhAnomaly, PhArticle, PhEvidence, PhFeedback, PhMention, PhMergeDecision, PhProject, PhRun
 from app.phantom.score import LAYERS
 
 router = APIRouter(prefix="/phantom", tags=["Phantom Hunter"])
@@ -30,6 +30,25 @@ def _uuid(v):
         return UUID(str(v))
     except (ValueError, TypeError):
         return None
+
+
+_CACHE: dict = {}
+
+
+def _cached(db: Session, key: tuple, build):
+    """Read endpoints rebuild their answer only when the data changed: projects (count, last update),
+    evidence count or merge decisions. A cheap stamp query replaces a full scan of every row."""
+    from sqlalchemy import func
+    stamp = (tuple(db.query(func.count(PhProject.id), func.max(PhProject.updated_at)).one()),
+             db.query(func.count(PhEvidence.id)).scalar(), db.query(func.count(PhMergeDecision.id)).scalar())
+    hit = _CACHE.get(key)
+    if hit and hit[0] == stamp:
+        return hit[1]
+    value = build()
+    if len(_CACHE) > 256:   # many filter combinations: start over rather than grow without bound
+        _CACHE.clear()
+    _CACHE[key] = (stamp, value)
+    return value
 
 
 def _project_row(p: PhProject) -> dict:
@@ -49,6 +68,10 @@ def _project_row(p: PhProject) -> dict:
 
 @router.get("/summary")
 def summary(db: Session = Depends(get_db)):
+    return _cached(db, ("summary",), lambda: _summary(db))
+
+
+def _summary(db: Session):
     projects = db.query(PhProject).all()
     by_country = defaultdict(lambda: {"projects": 0, "announced_mw": 0.0, "reality_mw": 0.0, "with_capacity": 0})
     by_state = defaultdict(lambda: {"projects": 0, "announced_mw": 0.0, "reality_mw": 0.0})
@@ -70,6 +93,7 @@ def summary(db: Session = Depends(get_db)):
     anomalies = Counter(k for (k,) in db.query(PhAnomaly.kind).all())
     return {
         "projects": len(projects),
+        "data_date": max((p.last_seen for p in projects if p.last_seen), default=None),
         "announced_mw": round(sum(p.capacity_mw or 0 for p in projects), 1),
         "reality_mw": round(sum((p.capacity_mw or 0) * (p.reality_score or 0) for p in projects), 1),
         "by_country": {k: {**v, "announced_mw": round(v["announced_mw"], 1), "reality_mw": round(v["reality_mw"], 1)} for k, v in by_country.items()},
@@ -88,7 +112,11 @@ def summary(db: Session = Depends(get_db)):
 @router.get("/projects")
 def list_projects(country: Optional[str] = None, min_score: float = 0.0, segment: Optional[str] = None,
                   sort: str = Query("reality_mw", pattern="^(reality_mw|capacity_mw|reality_score|priority|name)$"),
-                  limit: int = Query(200, le=1000), db: Session = Depends(get_db)):
+                  limit: int = Query(200, ge=1, le=1000), db: Session = Depends(get_db)):
+    return _cached(db, ("projects", country, min_score, segment, sort, limit), lambda: _list_projects(country, min_score, segment, sort, limit, db))
+
+
+def _list_projects(country, min_score, segment, sort, limit, db: Session):
     q = db.query(PhProject)
     if country:
         q = q.filter(PhProject.country == country)
@@ -103,7 +131,11 @@ def list_projects(country: Optional[str] = None, min_score: float = 0.0, segment
 
 
 @router.get("/who-to-call")
-def who_to_call(segment: str = Query("power", pattern="^(power|electrical|cooling)$"), limit: int = 10, db: Session = Depends(get_db)):
+def who_to_call(segment: str = Query("power", pattern="^(power|electrical|cooling)$"), limit: int = Query(10, ge=1, le=100), db: Session = Depends(get_db)):
+    return _cached(db, ("who", segment, limit), lambda: _who_to_call(segment, limit, db))
+
+
+def _who_to_call(segment, limit, db: Session):
     rows = []
     for p in db.query(PhProject).all():
         seg = (p.call_segments or {}).get(segment)
@@ -117,6 +149,10 @@ def who_to_call(segment: str = Query("power", pattern="^(power|electrical|coolin
 def power(country: Optional[str] = None, db: Session = Depends(get_db)):
     """Power forensics for the portfolio: grid position (secured vs unsecured), on-site generation,
     cooling and procurement signals — plus the projects behind each number."""
+    return _cached(db, ("power", country), lambda: _power(country, db))
+
+
+def _power(country, db: Session):
     from app.phantom import power as P
     q = db.query(PhProject)
     if country:
@@ -126,12 +162,16 @@ def power(country: Optional[str] = None, db: Session = Depends(get_db)):
     rows = sorted((_project_row(p) for p in ps), key=lambda r: -(r["capacity_mw"] or 0))
     by_pos = {k: [r for r in rows if r["grid_position"] == k][:25] for k in P.GRID_POSITIONS}
     return {"headline": head, "labels": P.GRID_LABEL, "secured_positions": sorted(P.SECURED), "projects_by_position": by_pos,
-            "note": "NO_EVIDENCE means nothing was found in public sources — not proof that no agreement exists."}
+            "note": "\"No public evidence\" means nothing was found in public sources, which is not proof that no agreement exists."}
 
 
 @router.get("/merge-candidates")
-def merge_candidates(limit: int = Query(40, le=200), db: Session = Depends(get_db)):
+def merge_candidates(limit: int = Query(40, ge=1, le=200), db: Session = Depends(get_db)):
     """Pairs of projects that look like the same site but were kept apart — for a person to settle."""
+    return _cached(db, ("merge", limit), lambda: _merge_candidates(limit, db))
+
+
+def _merge_candidates(limit, db: Session):
     from app.phantom import merge as M
     decided = M.load_decisions(db)
     projects = M.projects_for_review(db)
@@ -215,15 +255,22 @@ def model(db: Session = Depends(get_db)):
 def timeline(db: Session = Depends(get_db)):
     """Every project with the date it was first reported and the date each evidence layer was first verified —
     enough for the browser to redraw the map as of any day."""
+    return _cached(db, ("timeline",), lambda: _timeline(db))
+
+
+def _timeline(db: Session):
     first: dict = {}
     for e in db.query(PhEvidence).all():
         if e.event_date and e.layer in LAYERS:
             k = (e.project_id, e.layer)
             if k not in first or e.event_date < first[k]:
                 first[k] = e.event_date
+    by_project = defaultdict(list)
+    for (pid, l), d in first.items():
+        by_project[pid].append({"layer": l, "date": d.date().isoformat()})
     rows, dates = [], []
     for p in db.query(PhProject).all():
-        ev = sorted(({"layer": l, "date": d.date().isoformat()} for (pid, l), d in first.items() if pid == p.id), key=lambda x: x["date"])
+        ev = sorted(by_project.get(p.id, []), key=lambda x: x["date"])
         start = p.first_seen.date().isoformat() if p.first_seen else (ev[0]["date"] if ev else None)
         if not start:
             continue
@@ -326,7 +373,7 @@ async def debate(project_id: UUID, refresh: bool = False, db: Session = Depends(
 
 
 class AskBody(BaseModel):
-    question: str = Field(..., min_length=3, max_length=500)
+    question: str = Field(..., min_length=1, max_length=500)
     history: list[Annotated[str, Field(max_length=500)]] = Field(default_factory=list, max_length=3)  # earlier questions, oldest first
 
 
@@ -361,6 +408,7 @@ def feedback_summary(db: Session = Depends(get_db), user: User = Depends(get_cur
 
 
 class HuntBody(BaseModel):
+    model_config = {"extra": "forbid"}     # {"country": "Atlantis"} must be refused, not read as the default region
     region: str = Field("malaysia", pattern="^(malaysia|india|singapore|indonesia)$")
     max_rounds: int = Field(2, ge=1, le=3)
 

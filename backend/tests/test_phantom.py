@@ -310,3 +310,34 @@ def test_singapore_needs_its_own_city_field_not_a_company_origin():
     assert resolve_place("a Singapore-headquartered operator") is None and resolve_place("a campus in Tuas") == "Jurong"
     assert field_place("Singapore", None) == "Singapore" and field_place("Johor", "Singapore investors") is None
     assert code_country("JH1") == "Malaysia" and code_country("JC3") == "Indonesia" and code_country("TY1") is None
+
+
+# ── Found by the six-person test: each quote once gave a project a stage it had not reached ──
+
+def test_quotes_that_do_not_prove_the_stage_are_dropped():
+    from app.phantom.resolve import about_project as ok
+    assert not ok("robust substations, redundant power feeds and advanced power distribution systems", None, "Visakhapatnam", "Digital Connexion", "POWER")
+    assert ok("The data centre park has an approved input power capacity of 5 GW from the state and national grids.", None, "Mumbai", "Lodha", "POWER")
+    assert not ok("BDx launches 640MW data center project in Indonesia", None, "Jakarta", "BDx", "LIVE")
+    assert not ok("Vantage announced the opening of a second London campus and the acquisition of a site in Johor", None, "Johor", "Yondr", "LIVE")
+    assert not ok("Coinciding with the groundbreaking ceremony for Google's hub, Reliance is reported to plan a facility", None, "Visakhapatnam", "Reliance Jio", "BUILDING")
+    assert ok("Construction of the hub began in April 2026 through partnerships with AdaniConneX", None, "Visakhapatnam", "Google", "BUILDING")
+    assert not ok("CPPIB will acquire an 8.2 per cent stake in CtrlS", None, "Patna", "CtrlS", "SITE")
+    assert not ok("The MY07 data centre is currently under construction", None, "Johor", "Bridge Data Centres", "BUILDING", frozenset({"MY07"}))
+
+
+def test_a_company_target_is_not_one_sites_size():
+    from app.phantom.pipeline import company_total
+    body = "CtrlS is expanding. The firm will create capacity of almost 4 gigawatts over six years. It has a site in Patna."
+    assert company_total({"project_name": "CtrlS Datacenters", "developer": "CtrlS", "capacity_mw": 4000, "capacity_text": "4 gigawatts"}, body)
+    assert not company_total({"project_name": "CtrlS Datacenters", "developer": "CtrlS", "capacity_mw": 150, "capacity_text": "150 MW"}, "The firm plans 150 MW.")
+
+
+def test_who_to_call_treats_a_signed_grid_agreement_as_taken():
+    now = datetime.now(timezone.utc)
+    open_p = _p(events=[{"layer": "APPROVED"}], target_year=now.year + 1)
+    signed = _p(events=[{"layer": "APPROVED"}], target_year=now.year + 1, power={"secured": True, "grid_label": "Grid agreement signed"})
+    s = S.reality(open_p)[0]
+    w = S.who_to_call(signed, s)["power"]
+    assert w["priority"] < S.who_to_call(open_p, s)["power"]["priority"]
+    assert "no energy partner" not in " ".join(w["reasons"])

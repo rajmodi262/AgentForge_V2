@@ -307,7 +307,7 @@ def developer_section(f: Dict[str, Any]) -> List[str]:
     for d in devs:
         L.append(f"| {d['developer']} | {d['projects']} | {gw(d['announced_mw'])} | {d['live']} | {d['building']} | {d['judged']} | {d['built_of_judged']} | "
                  f"{pct(d['build_rate'])} | {d['months_to_ground'] if d['months_to_ground'] is not None else '—'} | {gw(d['secured_mw']) if d['secured_mw'] else '—'} |")
-    L += ["", "The record is shown, not scored: the backtest could test \"has built two or more other projects\" on only 6 cases "
+    L += ["", "The record is shown, not scored: the backtest could test \"has built two or more other projects\" on only 6 cases when tried, before the 3 December 2026 rules "
               "(4 progressed, against a 13% base rate) — encouraging, and far too few to tune a weight on.", ""]
     return L
 

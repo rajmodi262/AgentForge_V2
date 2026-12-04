@@ -21,6 +21,8 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
+from functools import lru_cache
+
 from rapidfuzz import fuzz
 
 MERGE, DISTINCT = "merge", "distinct"
@@ -29,12 +31,18 @@ _SIZES = re.compile(r"\d[\d,.]*\s?(?:mw|gw|kw|mva|acres?|crore|billion|million)\
 _ROMAN = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6}
 
 
+_WORDS = {"second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6}
+
+
+@lru_cache(maxsize=4096)
 def _ordinals(name: str) -> set:
     """Site numbers in a name ("Noida II", "Tower 1", "DC3"), never sizes like "40 MW"."""
     s = _SIZES.sub(" ", (name or "").lower())
     out = {int(x) for x in re.findall(r"(?<![a-z0-9])(\d{1,2})(?![a-z0-9])", s)}       # "tower 1"
     out |= {int(x) for x in re.findall(r"[a-z](\d{1,2})\b", s)}                          # "dc3", "kul2"
     out |= {_ROMAN[x] for x in re.findall(r"\b(i{1,3}|iv|vi?)\b", s) if x in _ROMAN}     # "noida ii"
+    out |= {int(x) for x in re.findall(r"\b(\d{1,2})(?:st|nd|rd|th)\b", s)}                # "its 2nd Cyberjaya site"
+    out |= {_WORDS[x] for x in re.findall(r"\b(second|third|fourth|fifth|sixth)\b", s)}    # "Third Site"
     return out
 
 
@@ -42,9 +50,14 @@ def pair_key(a: str, b: str) -> Tuple[str, str]:
     return (a, b) if a <= b else (b, a)
 
 
+_GENERIC = re.compile(r"\b(?:data|cent(?:er|re)s?|dc|campus(?:es)?|facility|facilities|hyperscale|park|project|site|the|new|ai|"
+                      r"colocation|expansion|phase|later|flagship|of|in|and|ltd|group|by)\b", re.I)
+
+
 def _name_tokens(name: str, developer: Optional[str]) -> str:
+    """The distinctive words of a name: developer, place-free core minus words every data centre shares."""
     from app.phantom.resolve import name_core
-    return name_core(name, developer)
+    return " ".join(_GENERIC.sub(" ", name_core(name, developer)).split())
 
 
 def _cap_close(a: Optional[float], b: Optional[float], tol: float) -> Optional[bool]:
@@ -84,18 +97,18 @@ def similarity(a: Dict[str, Any], b: Dict[str, Any]) -> Optional[Dict[str, Any]]
         reasons.append(f"same developer ({a['developer']})")
     if same_place:
         score += 0.25
-        reasons.append(f"same place ({pa if pa == pb else f'{pa} / {pb}'})")
+        reasons.append(f"same place ({pa})" if pa == pb else f"same area ({pa} / {pb})")
     if cap:
         score += 0.25
         reasons.append(f"same stated size ({a['capacity_mw']:g} / {b['capacity_mw']:g} MW)")
     if name >= 0.6:
         score += 0.2 * name
-        reasons.append(f"similar names ({round(name * 100)}%)")
+        reasons.append(f"similar names ({round(name * 100)}% of the distinctive words match)")   # generic words like "data centre" are ignored
     if not same_dev:
         # different developers only qualify as a JV / naming duplicate: same place AND same size
         if not (same_place and cap):
             return None
-        reasons.append("different developers — a joint venture or the same campus under two names?")
+        reasons.append("different developers: a joint venture, or one campus reported under two names?")
     elif not (same_place or cap or name >= 0.8):
         return None
     if same_dev and score < MIN_SCORE:   # a cross-developer pair already had to match place AND size

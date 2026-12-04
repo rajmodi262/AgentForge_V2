@@ -41,10 +41,10 @@ KNOWN_DEVELOPERS: Dict[str, List[str]] = {
     "AirTrunk": ["airtrunk"], "YTL": ["ytl"], "Bridge Data Centres": ["bridge data centres", "bdc"],
     "Princeton Digital Group": ["princeton digital", "pdg"], "STACK Infrastructure": ["stack infrastructure"],
     "Vantage Data Centers": ["vantage"], "Equinix": ["equinix"], "Yondr": ["yondr"], "DayOne": ["dayone", "day one"],
-    "K2 Strategic": ["k2 strategic"], "Microsoft": ["microsoft"], "Google": ["google"], "Amazon Web Services": ["aws", "amazon web services"],
+    "K2 Strategic": ["k2 strategic"], "Microsoft": ["microsoft"], "Google": ["google"], "Amazon Web Services": ["aws", "amazon"],
     "NTT DATA": ["ntt"], "Digital Realty": ["digital realty"], "Keppel": ["keppel"], "Gamuda": ["gamuda"], "EdgeConneX": ["edgeconnex"],
     "Yotta": ["yotta"], "CtrlS": ["ctrls"], "AdaniConneX": ["adaniconnex", "adani connex"], "Sify": ["sify"], "Nxtra": ["nxtra"],
-    "STT GDC": ["stt gdc", "st telemedia"], "Reliance Jio": ["reliance", "jio"], "Colt DCS": ["colt dcs", "colt data centre"],
+    "STT GDC": ["stt gdc", "st telemedia", "stt global"], "Reliance Jio": ["reliance", "jio"], "Colt DCS": ["colt dcs", "colt data centre"],
     "Digital Connexion": ["digital connexion"], "CapitaLand": ["capitaland"], "Lodha": ["lodha"], "Hiranandani": ["hiranandani"],
     "Tata Communications": ["tata communications"], "Iron Mountain": ["iron mountain"], "Oracle": ["oracle"], "Meta": ["meta"],
     "CoreWeave": ["coreweave"], "Anant Raj": ["anant raj"], "RackBank": ["rackbank"], "Web Werks": ["web werks"],
@@ -69,7 +69,7 @@ GENERIC_NAME = re.compile(r"\b(hub|market|industry|sector|state|region|country|c
 # names that describe a deal / supply contract rather than a facility
 NON_FACILITY = re.compile(r"\b(agreement|deal|partnership|alliance|contract|fuel[- ]?cells?|ppa|mou|order|tender|investment plan|funding|ipo|stake|acquisition of|solar|wind farm|hydro|power plant|battery storage|clean energy|national grid|renewable energy|steel plant|capital investment|it/ites)\b", re.I)
 # a name that covers several sites is a programme, not one project
-MANY_SITES = re.compile(r"\b(?:multiple|several|various|two|three|four|five|six|\d+) (?:new |more |additional )?(?:sites|facilities|data[\s-]?cent(?:er|re)s|campuses|locations)\b", re.I)
+MANY_SITES = re.compile(r"\b(?:multiple|several|various|two|three|four|five|six|\d+) (?:new |more |additional )?(?:sites|facilities|data[\s-]?cent(?:er|re)s|campuses|locations)\b|\bacross\b|\bexpansion in (?:india|malaysia|indonesia)\b", re.I)
 
 
 def gazetteer_developer(text: str, project_name: Optional[str] = None) -> Optional[str]:
@@ -316,6 +316,10 @@ def mine_evidence(m: Dict[str, Any], text: str) -> List[Dict[str, Any]]:
     return found
 
 
+# Read only on quotes the model already tied to this project: mined from nearby sentences it lands on the developer's other sites
+APPROVED_POWER = r"\b(?:approved|sanctioned) (?:input )?power (?:capacity|load)\b"
+
+
 def upgrade_events(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """The LLM under-labels: "announced the completion of its data centre" comes back as ANNOUNCED.
     If an event's own (verified) quote contains precise, non-future language for another stage,
@@ -328,7 +332,7 @@ def upgrade_events(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         for layer, pat in STAGE_PATTERNS.items():
             if layer in have or layer in ("DELAYED", "CANCELLED", "OPPOSITION", "SCALED_DOWN"):
                 continue
-            if re.search(pat, q, re.I) and not _FUTURE.search(q) and (layer == "FINANCED" or event_fits(layer, q)):
+            if re.search(f"{pat}|{APPROVED_POWER}" if layer == "POWER" else pat, q, re.I) and not _FUTURE.search(q) and (layer == "FINANCED" or event_fits(layer, q)):
                 out.append({"layer": layer, "detail": f"{layer.title()} (stage language in the article)", "quote": q, "source": "upgrade"})
                 have.add(layer)
     return out

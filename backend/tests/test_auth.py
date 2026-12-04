@@ -113,3 +113,14 @@ def test_login_email_case_insensitive(client):
         "password": "CaseTest123",
     })
     assert response.status_code == 200
+
+
+def test_session_cookie_signs_in_and_logout_clears_it(client):
+    """The browser gets an httpOnly cookie on login; /me works with it alone; logout removes it."""
+    client.post("/api/v1/auth/register", json={"email": "cookie@example.com", "password": "Cookie123", "name": "C"})
+    r = client.post("/api/v1/auth/login", json={"email": "cookie@example.com", "password": "Cookie123"})
+    cookie = r.headers["set-cookie"].lower()
+    assert "ph_session=" in cookie and "httponly" in cookie and "samesite=lax" in cookie
+    assert client.get("/api/v1/auth/me").status_code == 200          # cookie only, no header
+    client.post("/api/v1/auth/logout")
+    assert client.get("/api/v1/auth/me").status_code == 401

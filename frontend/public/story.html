@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom Hunter: which data centres are real</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- the app's own fonts, so the story and the tracker look like one product; system fonts if they cannot load -->
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="story-data.js?v=4"></script>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
+<style>
+  :root { --disp: 'Source Serif 4', Georgia, serif; --sans: Inter, system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace; --blue: #8DB9F0; --lav: #E9E8F8; --peach: #F5B69E; --ink: #1F2147; --ink2: #4A4D78; --deep: #2F5FA8; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: var(--sans); color: var(--ink);
+    background: radial-gradient(ellipse 50% 40% at 85% 0%, rgba(245,182,158,.8), rgba(245,182,158,0) 70%),
+                radial-gradient(ellipse 70% 50% at 10% 100%, rgba(141,185,240,.7), rgba(141,185,240,0) 70%),
+                linear-gradient(180deg, #E9E8F8, #DCE3F6) fixed; }
+  canvas { position: fixed; inset: 0; z-index: 1; }
+  /* the lights go out in the hall while the agents read the news */
+  #night { position: fixed; inset: 0; z-index: 0; opacity: 0; pointer-events: none;
+    background: radial-gradient(ellipse 60% 45% at 70% 100%, rgba(141,185,240,.3), rgba(141,185,240,0) 70%),
+                radial-gradient(ellipse 40% 30% at 95% 0%, rgba(245,182,158,.2), rgba(245,182,158,0) 70%),
+                linear-gradient(180deg, #121433, #1F2147); }
+  .glass { background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.85); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); box-shadow: 0 24px 60px rgba(31,33,71,.14); }
+  nav { position: fixed; top: 18px; left: 24px; right: 24px; z-index: 6; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+  nav > * { pointer-events: auto; }
+  .mark { font-family: var(--disp); font-weight: 700; font-size: 17px; display: flex; gap: 10px; align-items: center; padding: 7px 16px 7px 7px; border-radius: 999px; }
+  .mark i { font-style: normal; width: 30px; height: 30px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 13px; display: grid; place-items: center; }
+  .enter { font-weight: 600; font-size: 14px; padding: 11px 20px; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; transition: background .5s, color .5s; }
+  body.night .enter { background: var(--peach); color: var(--ink); }
+  body.night .mark { background: rgba(18,20,52,.6); border-color: rgba(141,185,240,.3); color: #fff; }
+  body.shot .enter, body.shot .mark { transition: none; }
+  .rail { position: fixed; right: 26px; top: 50%; transform: translateY(-50%); z-index: 6; display: flex; flex-direction: column; gap: 10px; }
+  /* each dot sits in a 24 px target, so it is easy to hit */
+  .rail a { width: 24px; height: 24px; display: grid; place-items: center; }
+  .rail a::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: rgba(31,33,71,.25); transition: all .3s; }
+  .rail a.on::after { background: var(--ink); height: 24px; border-radius: 5px; }
+  body.night .rail a::after { background: rgba(233,232,248,.3); } body.night .rail a.on::after { background: var(--peach); }
+  section { position: relative; z-index: 2; height: 130vh; pointer-events: none; }
+  .tip { position: fixed; z-index: 7; pointer-events: none; opacity: 0; transform: translate(14px, -50%); padding: 12px 16px; border-radius: 16px; font-size: 13.5px; line-height: 1.5; min-width: 230px;
+    background: rgba(18,20,52,.86); color: #E9E8F8; border: 1px solid rgba(141,185,240,.35); backdrop-filter: blur(10px); transition: opacity .15s; }
+  .tip b { display: block; font-family: var(--disp); font-weight: 700; font-size: 14px; margin-bottom: 4px; color: #fff; }
+  .tip .bar { height: 5px; border-radius: 3px; background: rgba(233,232,248,.15); margin-top: 8px; overflow: hidden; } .tip .bar i { display: block; height: 100%; background: var(--blue); }
+  .tip .bar i.a { background: var(--peach); }
+  .stick { position: sticky; top: 0; height: 100vh; display: flex; align-items: safe center; padding: 92px 64px 40px; pointer-events: none; }
+  .card { max-width: 480px; padding: 32px 36px; border-radius: 30px; background: rgba(255,255,255,.74); opacity: 0; transform: translateY(40px); transition: opacity .7s, transform .9s cubic-bezier(.2,.8,.2,1), background .6s, color .6s, border-color .6s; pointer-events: auto; }
+  section.in .card, section.in .hero > * { opacity: 1; transform: none; }
+  .card .n { font-family: var(--mono); font-size: 13px; color: var(--ink2); }
+  .card h2 { font-family: var(--disp); font-weight: 700; font-size: clamp(30px, 3.2vw, 46px); line-height: 1.08; letter-spacing: -0.02em; margin-top: 10px; overflow-wrap: break-word; hyphens: auto; }
+  .card p { font-size: 17px; line-height: 1.6; margin-top: 16px; color: #2C2F5E; }
+  .card .big { font-family: var(--sans); font-weight: 800; font-size: 64px; letter-spacing: -0.05em; line-height: 1; margin-top: 18px; }
+  .card .big small { display: block; font-family: var(--sans); font-weight: 500; font-size: 14px; letter-spacing: 0; margin-top: 8px; color: var(--ink2); }
+  .peach { color: #A3452A; } .out { color: #A3452A; }
+  /* dark glass while the hall is dark */
+  body.night .card { background: rgba(18,20,52,.62); border-color: rgba(141,185,240,.3); color: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  body.night .card p { color: #D3D5F0; } body.night .card .n, body.night .card .big small { color: var(--blue); }
+  body.night .peach, body.night .out { color: var(--peach); }
+  /* words arrive one at a time */
+  .w { display: inline-block; opacity: 0; transform: translateY(55%) rotate(5deg); transition: opacity .5s, transform .8s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i) * 55ms + .15s); }
+  section.in .w { opacity: 1; transform: none; }
+  .hero { width: 100%; text-align: center; }
+  .hero > * { opacity: 0; transform: translateY(30px); transition: opacity .9s, transform 1.1s cubic-bezier(.2,.8,.2,1); }
+  .hero h1 { font-family: var(--sans); font-weight: 800; font-size: clamp(120px, 22vw, 340px); letter-spacing: -0.07em; line-height: .85; font-variant-numeric: tabular-nums; }
+  body.dusty #hGW { color: transparent; }
+  .hero .sub { font-size: 21px; margin-top: 22px; transition-delay: .25s; }
+  .hero .cue { margin-top: 44px; font-size: 16px; font-weight: 600; color: var(--ink); transition-delay: .5s; }
+  .hero .cue i { display: block; width: 2px; height: 46px; margin: 12px auto 0; background: linear-gradient(var(--ink), transparent); animation: drip 1.8s infinite; }
+  @keyframes drip { from { transform: scaleY(0); transform-origin: top; } 60% { transform: scaleY(1); transform-origin: top; } to { transform: scaleY(1); opacity: 0; } }
+  .ladder { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+  .ladder div { display: flex; justify-content: space-between; padding: 9px 14px; border-radius: 12px; font-size: 14px; background: rgba(233,232,248,.07); color: #9EA2CF; border: 1px dashed rgba(158,162,207,.35); }
+  .ladder div.y { background: var(--peach); color: var(--ink); border-color: var(--peach); }
+  .ladder div b { font-weight: 500; font-family: var(--mono); font-size: 12px; }
+  /* the news stream: real headlines from the evidence table */
+  .news { position: fixed; left: 0; right: 0; bottom: 22px; z-index: 1; opacity: 0; pointer-events: none; display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+  .track { display: flex; gap: 12px; width: max-content; animation: lane 140s linear infinite; }
+  .track.b { animation-duration: 170s; animation-direction: reverse; }
+  @keyframes lane { to { transform: translateX(-50%); } }
+  .chip { display: flex; gap: 10px; align-items: center; white-space: nowrap; padding: 8px 14px; border-radius: 999px; font-size: 14px; color: #E9E8F8;
+    background: rgba(141,185,240,.1); border: 1px solid rgba(141,185,240,.32); }
+  .chip i { font-style: normal; font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--blue); color: var(--ink); }
+  .chip i.a { background: var(--peach); }
+  .chip em { font-style: normal; font-family: var(--mono); font-size: 11px; color: #8F93C4; }
+  .end { position: relative; z-index: 2; min-height: 100vh; padding: 120px 64px 80px; background: linear-gradient(180deg, rgba(233,232,248,0), rgba(233,232,248,.92) 22%); }
+  .end h2 { font-family: var(--disp); font-weight: 700; font-size: clamp(36px, 4.4vw, 64px); letter-spacing: -0.02em; line-height: 1.05; max-width: 900px; }
+  .by { margin-top: 48px; font-size: 14px; color: var(--ink2); line-height: 1.6; }
+  .ask { margin-top: 30px; display: flex; gap: 10px; max-width: 760px; background: var(--ink); padding: 10px; border-radius: 22px; }
+  .ask input { flex: 1; border: 0; border-radius: 14px; padding: 16px 18px; font: inherit; font-size: 16px; }
+  .ask button { border: 0; border-radius: 14px; padding: 0 22px; font: inherit; font-weight: 600; background: var(--peach); color: var(--ink); cursor: pointer; }
+  .doors { margin-top: 44px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .door { border-radius: 24px; padding: 22px; min-height: 150px; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; justify-content: space-between; transition: transform .25s; }
+  .door:hover { transform: translateY(-4px); }
+  .door b { font-family: var(--disp); font-weight: 700; font-size: 21px; }
+  .door span { font-size: 14px; color: var(--ink2); line-height: 1.45; }
+  .door.a { background: var(--blue); } .door.b { background: var(--peach); } .door.c { background: #fff; } .door.d { background: var(--ink); color: #fff; } .door.d span { color: #C9CAE6; }
+  body.flat section { height: auto; min-height: 100vh; } body.flat .card, body.flat .hero > *, body.flat .w { opacity: 1; transform: none; }
+  body.shot section, body.shot .end { display: none; } body.shot .card, body.shot .hero > *, body.shot .w { opacity: 1; transform: none; transition: none; } body.shot section.show { display: block; height: 100vh; }
+  @media (prefers-reduced-motion: reduce) { .card, .hero > *, .w { transition: none; } .hero .cue i, .track { animation: none; } }
+</style>
+</head>
+<body>
+<div class="tip" id="tip"></div>
+<nav><span class="mark glass"><i>PH</i>Phantom Hunter</span><a class="enter" data-to="phantom" href="#end">Open the tracker</a></nav>
+<div class="rail" id="rail"></div>
+<div class="news" id="news" aria-hidden="true"></div>
+
+<section data-k="0"><div class="stick"><div class="hero">
+  <h1 id="hGW" data-c="announced_mw" data-f="gw">58 GW</h1>
+  <p class="sub">of data centres were promised in India, Malaysia, Singapore and Indonesia.</p>
+  <p class="cue">Scroll to check them<i></i></p>
+</div></div></section>
+
+<section data-k="1"><div class="stick"><div class="card glass">
+  <div class="n">The promise</div>
+  <h2>Here is every one, built to scale.</h2>
+  <p>Each glass cabinet is one project, and its height is the power it promised. On paper, the hall is full. Point at any cabinet to see which project it is.</p>
+  <div class="big"><span data-c="sized" data-f="n">282</span><small>projects that state a size, out of <span id="nAll">410</span> tracked</small></div>
+</div></div></section>
+
+<section data-k="2"><div class="stick" style="padding-bottom:140px"><div class="card glass">
+  <div class="n">The check</div>
+  <h2>Then the lights go out, and the agents read the news.</h2>
+  <p>An AI agent pulls every claim from its source. A rule-based verifier throws out what the article does not actually say. The steel grows to each project's chance of being built.</p>
+  <p style="font-size:14px">Sources: <span id="nArt">1,339</span> public news articles (Google News, Bing News and GDELT), newest from <span id="newest">2026</span>.</p>
+  <div class="big"><span data-c="quotes" data-f="n">1,195</span><small>quotes about a project's stage survived the check. Each one backs a rung of the ladder, like the ones streaming below.</small></div>
+</div></div></section>
+
+<section data-k="3"><div class="stick"><div class="card glass">
+  <div class="n">The gap</div>
+  <h2><span class="out" data-c="air" data-f="gw">34 GW</span> rests on announcements alone.</h2>
+  <p>Weigh every promise by its chance of being built and <b data-c="real_mw" data-f="gw">24 GW</b> is left standing. The glass that breaks is the rest.</p>
+</div></div></section>
+
+<section data-k="4"><div class="stick"><div class="card glass">
+  <div class="n">The phantoms</div>
+  <h2><span class="peach" data-c="pads" data-f="n">157</span> of the <span data-c="sized" data-f="n">282</span> projects with a size never got past the announcement.</h2>
+  <p>No site, no permit, no power deal, no construction found in the news. Across all <span class="nAll2">410</span> projects tracked, <b id="nAnnAll">249</b> are stuck there.</p>
+</div></div></section>
+
+<section data-k="5"><div class="stick"><div class="card glass" id="heroCard">
+  <div class="n">The biggest phantom</div>
+  <h2 id="hpName">Project</h2>
+  <p id="hpMeta"></p>
+  <div class="ladder" id="ladder"></div>
+</div></div></section>
+
+<section data-k="6" style="height:110vh"><div class="stick"><div class="card glass">
+  <div class="n">Every day</div>
+  <h2>At dawn, the hunt runs again.</h2>
+  <p>New articles come in, claims are checked, cabinets grow or stay glass. The tracker then tests its own predictions against what really happened, including the ones it got wrong.</p>
+  <p style="font-size:15px">The honest result: added up, the scores size the pipeline well. For a single project not yet under construction, the test shows the score is no better than chance yet.</p>
+</div></div></section>
+
+<div class="end" id="end">
+  <h2>Which of these will really be built? Ask it.</h2>
+  <form class="ask" id="ask"><input name="q" aria-label="Your question" placeholder="Which Johor projects are most likely real?"><button>Ask</button></form>
+  <div class="doors">
+    <a class="door a" data-to="phantom/explore"><b>Explore</b><span>Every project on a 3D globe, with its score and evidence.</span></a>
+    <a class="door b" data-to="phantom/power"><b>Power</b><span>Who has a grid connection, and who is still waiting.</span></a>
+    <a class="door c" data-to="phantom/time"><b>Time machine</b><span>Watch the hall fill month by month since 2019.</span></a>
+    <a class="door d" data-to="phantom/what-if"><b>What-if</b><span>Change the rules and see which projects fall.</span></a>
+    <a class="door c" data-to="phantom/calibration"><b>Calibration</b><span>How often the predictions came true.</span></a>
+    <a class="door a" data-to="phantom/workbench"><b>Workbench</b><span>Merge duplicates and review the doubtful rows.</span></a>
+    <a class="door b" id="dossierDoor" data-to="phantom"><b>Project dossiers</b><span>One page per project: evidence, debate, who to call.</span></a>
+    <a class="door d" data-to="phantom"><b>Download</b><span>Excel and CSV, from the Actions menu on every page.</span></a>
+  </div>
+  <p class="by">Built by Raj Modi, candidate for the Agentic AI &amp; Product Intelligence internship. Data: public news only; every number on this page comes from the tracker's own export.</p>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+const D = window.PH, $ = (id) => document.getElementById(id);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// ---- the hall: proven projects at the front of each country
+const RANK = { LIVE: 5, BUILDING: 4, POWER: 3, APPROVED: 2, SITE: 1, ANNOUNCED: 0 };
+const byC = {}; D.projects.forEach((p) => (byC[p.country] = byC[p.country] || []).push(p));
+const COLS = 24, PX = 0.78, PZ = 2.3, GAP = 2.6, maxMw = Math.max(...D.projects.map((p) => p.mw));
+const racks = []; let z = 0, zs = [];
+Object.entries(byC).sort((a, b) => b[1].length - a[1].length).forEach(([c, ps]) => {
+  ps.sort((a, b) => RANK[b.stage] - RANK[a.stage] || b.mw - a.mw);
+  ps.forEach((p, i) => { const row = Math.floor(i / COLS), col = i % COLS, h = 0.9 + 5.2 * Math.sqrt(p.mw / maxMw);
+    racks.push({ p, x: (col - (COLS - 1) / 2) * PX, z: z + row * PZ, h, solid: h * Math.min(1, p.real / p.mw), face: row % 2 ? -1 : 1, rnd: Math.random(), order: racks.length }); });
+  const rows = Math.ceil(ps.length / COLS); zs.push(z, z + (rows - 1) * PZ); z += rows * PZ + GAP;
+});
+const mid = (Math.min(...zs) + Math.max(...zs)) / 2; racks.forEach((r) => (r.z -= mid));
+const L = Math.max(...zs) - Math.min(...zs) + 4, W = COLS * PX + 3;
+const pads = racks.filter((r) => r.p.stage === 'ANNOUNCED');
+const hero = pads.slice().sort((a, b) => b.p.mw - a.p.mw)[0];
+
+// ---- numbers, all from data.js
+const VAL = { announced_mw: D.announced_mw, real_mw: D.real_mw, air: D.announced_mw - D.real_mw, sized: D.projects.length, quotes: D.quotes || 0, pads: pads.length };
+const FMT = { gw: (v) => Math.round(v / 1000) + ' GW', n: (v) => Math.round(v).toLocaleString('en') };
+document.querySelectorAll('#nAll, .nAll2').forEach((e) => (e.textContent = D.count));
+$('nAnnAll').textContent = D.stages.ANNOUNCED;
+$('hpName').textContent = hero.p.name;
+$('hpMeta').textContent = `${hero.p.dev}, ${hero.p.place}, ${hero.p.country}. ${hero.p.mw.toLocaleString('en')} MW promised. The news proves only the announcement, so it has a ${Math.round(hero.p.score * 100)}% chance of being built.`;
+$('nArt').textContent = (D.articles || 0).toLocaleString('en');
+$('newest').textContent = D.newest ? new Date(D.newest + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+if (D.projects[0] && D.projects[0].id) $('dossierDoor').href = new URL('phantom/' + D.projects[0].id, location.href).href;   // module scripts run after the link script below
+$('ladder').innerHTML = ['Announced', 'Site', 'Approved', 'Power', 'Building', 'Live'].map((s, i) => `<div class="${i <= RANK[hero.p.stage] ? 'y' : ''}">${s}<b>${i <= RANK[hero.p.stage] ? 'found' : 'no evidence'}</b></div>`).join('');
+const jump = new URLSearchParams(location.search).get('s');
+function countUp(el) {
+  if (el.dataset.done) return; el.dataset.done = 1;
+  const to = VAL[el.dataset.c], f = FMT[el.dataset.f];
+  if (still || jump !== null) { el.textContent = f(to); return; }
+  const t0 = performance.now(), step = (t) => { const k = Math.min(1, (t - t0) / 1600); el.textContent = f(to * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(step); };
+  el.textContent = f(0); requestAnimationFrame(step);
+}
+// split headlines into words so they can arrive one at a time
+document.querySelectorAll('.card h2').forEach((h) => {
+  [...h.childNodes].forEach((n) => {
+    if (n.nodeType !== 3) { n.classList.add('w'); return; }
+    const f = document.createDocumentFragment();
+    n.textContent.split(/(\s+)/).forEach((w) => { if (!w) return; if (/^\s+$/.test(w)) f.append(w); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = w; f.append(s); } });
+    n.replaceWith(f);
+  });
+  h.querySelectorAll('.w').forEach((w, i) => w.style.setProperty('--i', i));
+});
+// the news stream: two lanes of real headlines, each tagged with the rung of the ladder it proves
+const LAYER = { ANNOUNCED: 'Announced', SITE: 'Site', APPROVED: 'Approved', POWER: 'Power deal', BUILDING: 'Building', LIVE: 'Live' };
+const chip = (n) => `<span class="chip"><i class="${n.layer === 'ANNOUNCED' ? 'a' : ''}">${LAYER[n.layer] || n.layer}</i>${esc(n.q)}<em>${esc(n.src)}, ${n.date}</em></span>`;
+$('news').innerHTML = [0, 1].map((k) => { const h = (D.news || []).filter((_, i) => i % 2 === k).map(chip).join(''); return `<div class="track ${k ? 'b' : ''}">${h}${h}</div>`; }).join('');
+
+// ---- three.js
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.3, 400);
+scene.fog = new THREE.Fog(0x14163A, 60, 4000);
+const hemi = new THREE.HemisphereLight(0xF3F1FF, 0xC9C3E8, 1.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xFFE2D4, 2.2); sun.position.set(-18, 30, 12); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, far: 120 }); sun.shadow.bias = -0.0008; scene.add(sun);
+const fill = new THREE.DirectionalLight(0x8DB9F0, 0.9); fill.position.set(20, 10, -20); scene.add(fill);
+const floorMat = new THREE.MeshStandardMaterial({ color: 0xE4E3F5, roughness: 0.9 });
+const floor = new THREE.Mesh(new THREE.BoxGeometry(W, 0.3, L), floorMat);
+floor.position.y = -0.15; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(Math.max(W, L), Math.round(Math.max(W, L) / 0.6), 0xC5C3E3, 0xC5C3E3);
+grid.position.y = 0.005; grid.scale.set(W / Math.max(W, L), 1, L / Math.max(W, L)); scene.add(grid);
+
+const box = new THREE.BoxGeometry(0.64, 1, 0.95); box.translate(0, 0.5, 0);
+const steelMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, metalness: 0.35, emissive: 0x2F5FA8, emissiveIntensity: 0 });
+const steel = new THREE.InstancedMesh(box, steelMat, racks.length);
+const cSteel = new THREE.Color(0x2A2D57), cSteelN = new THREE.Color(0x4A5290), cPh = new THREE.Color(0xF08A5E), cPhN = new THREE.Color(0xFFC4A6), cPhNow = new THREE.Color(), cTmp = new THREE.Color(), cBase = new THREE.Color();
+const glassMat = new THREE.MeshStandardMaterial({ color: 0xF5B69E, emissive: 0xF5B69E, emissiveIntensity: 0.55, transparent: true, opacity: 0.78, roughness: 0.2, depthWrite: false });
+const glass = new THREE.InstancedMesh(box, glassMat, racks.length);
+const padMat = new THREE.MeshBasicMaterial({ color: 0xF5B69E, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+const pad = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.1, 1.4).rotateX(-Math.PI / 2), padMat, pads.length);
+steel.castShadow = steel.receiveShadow = true;
+const leds = []; racks.forEach((r, i) => { const n = r.solid > 0.2 ? Math.min(7, Math.max(1, Math.floor(r.solid / 0.32))) : 0; for (let k = 0; k < n; k++) leds.push({ i, at: (k + 0.55) / n }); });
+const led = new THREE.InstancedMesh(new THREE.BoxGeometry(0.46, 0.05, 0.02), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8DB9F0).multiplyScalar(2.2), toneMapped: false }), leds.length);
+const scanMat = new THREE.MeshBasicMaterial({ color: 0x8DB9F0, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+const scan = new THREE.Mesh(new THREE.BoxGeometry(0.16, 8, L), scanMat); scan.position.y = 4;
+const outMat = new THREE.LineBasicMaterial({ color: new THREE.Color(0xF5B69E).multiplyScalar(2.5), toneMapped: false });
+const outline = new THREE.LineSegments(new THREE.EdgesGeometry(box), outMat);
+outline.position.set(hero.x, 0, hero.z); outline.scale.set(1.1, hero.h + 0.05, 1.1);
+
+// news rain: streaks of light falling into each cabinet while the agents read
+const RN = 1400, rainPos = new Float32Array(RN * 6), drops = [];
+for (let i = 0; i < RN; i++) { const r = racks[Math.floor(Math.random() * racks.length)]; drops.push({ x: r.x + (Math.random() - 0.5) * 0.5, z: r.z + (Math.random() - 0.5) * 0.8, top: r.h, sp: 5 + Math.random() * 7, off: Math.random() * 30, len: 0.3 + Math.random() * 0.6 }); }
+const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rainMat = new THREE.LineBasicMaterial({ color: 0xBCD6FF, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+const rain = new THREE.LineSegments(rainGeo, rainMat); rain.frustumCulled = false;
+
+// shards: the glass part of every cabinet breaks into panes that fall to the floor
+const shards = [];
+racks.forEach((r) => { const gh = r.h - r.solid; if (gh < 0.25) return; const n = Math.min(8, Math.max(1, Math.round(gh / 0.45)));
+  for (let k = 0; k < n; k++) for (let c = 0; c < 2; c++) { const R = Math.random;
+    shards.push({ r, y0: r.solid + (k + 0.5) * gh / n, sy: gh / n * 0.95, ox: (c - 0.5) * 0.32, oz: (R() < 0.5 ? -1 : 1) * 0.45, vx: (R() - 0.5) * 6, vy: 1 + R() * 5, vz: (R() - 0.5) * 6, ax: R() * 10 - 5, ay: R() * 10 - 5, az: R() * 10 - 5 }); } });
+const shardMat = new THREE.MeshStandardMaterial({ color: 0xF5B69E, emissive: 0xF5B69E, emissiveIntensity: 0.7, transparent: true, opacity: 0.9, roughness: 0.15, side: THREE.DoubleSide, depthWrite: false });
+const shard = new THREE.InstancedMesh(new THREE.BoxGeometry(0.31, 1, 0.025), shardMat, shards.length);
+const phMat = new THREE.MeshBasicMaterial({ color: 0xF5B69E, transparent: true, opacity: 0, toneMapped: false });
+const ph = new THREE.InstancedMesh(box, phMat, pads.length);
+scene.add(steel, glass, pad, led, scan, outline, rain, shard, ph);
+const m = new THREE.Object3D();
+pads.forEach((r, k) => { m.position.set(r.x, 0.03, r.z); m.updateMatrix(); pad.setMatrixAt(k, m.matrix); });
+
+// ---- the story: everything below is a pure function of scroll position s (1 = one screen)
+const cl = (x) => Math.min(1, Math.max(0, x)), sm = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
+const phase = (s, a, b) => sm((s - a) / (b - a));
+const SEC = 1.3; // each section is 130vh
+// the fly-through runs down the aisle beside the biggest phantom, entering from the far end
+const az = hero.z - PZ / 2, side = hero.x < 0 ? 1 : -1, mouth = side * (W / 2 + 3);
+const KEYS = [ // [s, camera position, look-at]
+  [0.0, [0, 9, 62], [0, 9, 0]],
+  [SEC * 1.4, [30, 26, 34], [0, 0, 0]],
+  [SEC * 2.5, [-30, 20, 30], [0, 0.5, 0]],
+  [SEC * 3.5, [0, 30, 40], [0, 0, 0]],
+  [SEC * 4.45, [26, 40, 18], [0, 0, 0]],
+  [SEC * 4.8, [mouth * 1.3, 9, az], [0, 1, az]],
+  [SEC * 5.05, [mouth, 1.5, az], [-mouth, 1.3, az]],
+  [SEC * 5.45, [hero.x + side * 11, 3, az], [hero.x, hero.h * 0.45, hero.z]],
+  [SEC * 5.85, [hero.x + 9, hero.h + 6, hero.z + 13], [hero.x, hero.h * 0.5, hero.z]],
+  [SEC * 6.6, [36, 32, 36], [0, 0, 0]],
+];
+const pa = new THREE.Vector3(), pb = new THREE.Vector3(), ta = new THREE.Vector3(), tb = new THREE.Vector3();
+function camAt(s) {
+  let i = 0; while (i < KEYS.length - 2 && s > KEYS[i + 1][0]) i++;
+  const [s0, p0, t0] = KEYS[i], [s1, p1, t1] = KEYS[i + 1], k = sm((s - s0) / (s1 - s0));
+  cam.position.copy(pa.fromArray(p0).lerp(pb.fromArray(p1), k)); cam.position.x += par.x * 2.2; cam.position.y -= par.y * 1.3; cam.lookAt(ta.fromArray(t0).lerp(tb.fromArray(t1), k));
+}
+const cFloorD = new THREE.Color(0xE4E3F5), cFloorN = new THREE.Color(0x232651), cHemiD = new THREE.Color(0xF3F1FF), cHemiN = new THREE.Color(0x9FB4F0);
+const newsEl = $('news'); let wasNight = false, lastBg = -1;
+const par = { x: 0, y: 0, tx: 0, ty: 0 };
+const bgC = document.createElement('canvas'); bgC.width = 640; bgC.height = 360;
+const bg = bgC.getContext('2d'), bgTex = new THREE.CanvasTexture(bgC); bgTex.colorSpace = THREE.SRGBColorSpace; scene.background = bgTex;
+function glow(x, y, r, rgb, a) { const g = bg.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); bg.fillStyle = g; bg.fillRect(0, 0, 640, 360); }
+function paintBg(n) {
+  bg.globalAlpha = 1; let g = bg.createLinearGradient(0, 0, 0, 360); g.addColorStop(0, '#E9E8F8'); g.addColorStop(1, '#DCE3F6'); bg.fillStyle = g; bg.fillRect(0, 0, 640, 360);
+  glow(560, 0, 330, '245,182,158', 0.8); glow(60, 360, 430, '141,185,240', 0.7);
+  if (n > 0) { bg.globalAlpha = n; g = bg.createLinearGradient(0, 0, 0, 360); g.addColorStop(0, '#121433'); g.addColorStop(1, '#1F2147'); bg.fillStyle = g; bg.fillRect(0, 0, 640, 360);
+    glow(450, 360, 380, '141,185,240', 0.3); glow(610, 0, 260, '245,182,158', 0.2); }
+  bgTex.needsUpdate = true;
+}
+function draw(s, t) {
+  const rise = phase(s, SEC * 0.5, SEC * 1.5), scanK = phase(s, SEC * 1.7, SEC * 2.7), gone = phase(s, SEC * 2.95, SEC * 3.6), padK = phase(s, SEC * 3.75, SEC * 4.25);
+  const night = phase(s, SEC * 1.45, SEC * 1.95) * (1 - phase(s, SEC * 6.0, SEC * 6.7));
+  // lights out: the room goes dark, the steel picks up a blue glow, the LEDs and the glass carry the light
+  if (Math.abs(night - lastBg) > 0.003 || (night === 0 && lastBg !== 0)) { paintBg(night); lastBg = night; } if ((night > 0.5) !== wasNight) document.body.classList.toggle('night', (wasNight = night > 0.5));
+  hemi.intensity = 1.6 - 0.95 * night; hemi.color.copy(cHemiD).lerp(cHemiN, night); sun.intensity = 2.2 - 1.5 * night; fill.intensity = 0.9 + 1.3 * night;
+  floorMat.color.copy(cFloorD).lerp(cFloorN, night); grid.material.color.setRGB(1 - 0.72 * night, 1 - 0.66 * night, 1 - 0.4 * night);
+  steelMat.emissiveIntensity = 0.14 * night; glassMat.emissiveIntensity = 0.55 - 0.4 * night; scanMat.opacity = 0.45 - 0.2 * night; scene.fog.far = 4000 - 3880 * night; scene.fog.near = 60 - 20 * night;
+  const sx = -W / 2 - 1 + (W + 2) * scanK;
+  scan.position.x = sx; scan.visible = scanK > 0 && scanK < 1;
+  racks.forEach((r, i) => {
+    const k = sm(rise * 1.6 - (r.order / racks.length) * 0.6); // a wave runs through the hall
+    const steelH = r.solid * sm((sx - r.x) / 1.5);
+    m.position.set(r.x, 0, r.z); m.scale.set(k ? 1 : 1e-4, Math.max(1e-4, steelH * k), k ? 1 : 1e-4); m.updateMatrix(); steel.setMatrixAt(i, m.matrix);
+    m.position.set(r.x, steelH * k, r.z); m.scale.set(k ? 0.98 : 1e-4, Math.max(1e-4, (r.h - steelH) * k), k ? 0.98 : 1e-4); m.updateMatrix(); glass.setMatrixAt(i, m.matrix);
+  });
+  glass.visible = gone <= 0;
+  // the shatter: panes fly out under gravity, land flat, and fade as the phantoms light up
+  shard.visible = gone > 0 && padK < 1;
+  if (shard.visible) {
+    const g = gone * 1.5, G = 7;
+    shards.forEach((d, q) => {
+      const tl = (d.vy + Math.sqrt(d.vy * d.vy + 2 * G * d.y0)) / G, te = Math.min(g, tl), down = g >= tl;
+      m.position.set(d.r.x + d.ox + d.vx * te, down ? 0.02 : d.y0 + d.vy * te - 0.5 * G * te * te, d.r.z + d.oz + d.vz * te);
+      if (down) m.rotation.set(Math.PI / 2, 0, d.ay * tl); else m.rotation.set(d.ax * te, d.ay * te, d.az * te);
+      m.scale.set(1, d.sy, 1); m.updateMatrix(); shard.setMatrixAt(q, m.matrix);
+    });
+    m.rotation.set(0, 0, 0); shardMat.opacity = 0.9 * (1 - padK); shard.instanceMatrix.needsUpdate = true;
+  }
+  leds.forEach((l, q) => { const r = racks[l.i], h = r.solid * sm((sx - r.x) / 1.5) * sm(rise * 1.6 - (r.order / racks.length) * 0.6);
+    m.position.set(r.x, h * l.at, r.z + r.face * 0.485); m.scale.set(1, h > 0.1 ? 1 : 1e-4, 1); m.updateMatrix(); led.setMatrixAt(q, m.matrix); });
+  // the rain of news while the scan runs
+  const rk = phase(s, SEC * 1.55, SEC * 1.85) * (1 - phase(s, SEC * 2.7, SEC * 2.95));
+  rain.visible = rk > 0; rainMat.opacity = rk;
+  if (rain.visible) { drops.forEach((d, i) => { const H = 16 - d.top, y = 16 - ((t / 1000 * d.sp + d.off) % H); rainPos.set([d.x, y, d.z, d.x, y + d.len, d.z], i * 6); }); rainGeo.attributes.position.needsUpdate = true; }
+  newsEl.style.opacity = phase(s, SEC * 1.6, SEC * 1.95) * (1 - phase(s, SEC * 2.75, SEC * 3.0));
+  ph.visible = padK > 0; phMat.opacity = padK * 0.85; phMat.color.setHex(0xF5B69E).multiplyScalar(1 - 0.3 * night);
+  if (ph.visible) { pads.forEach((r, k) => { const big = r === hero && s > SEC * 4.7 ? 1.04 + 0.04 * Math.sin(t / 260) : 1.02; m.position.set(r.x, 0, r.z); m.scale.set(big, Math.max(1e-4, r.solid) + 0.01, big); m.updateMatrix(); ph.setMatrixAt(k, m.matrix); }); ph.instanceMatrix.needsUpdate = true; }
+  padMat.opacity = padK * (0.45 + 0.25 * Math.sin(t / 350)) * (0.25 + 0.25 * night);
+  const beat = 0.5 + 0.5 * Math.sin(t / 260);
+  cBase.copy(cSteel).lerp(cSteelN, night); cPhNow.copy(cPh).lerp(cPhN, night);
+  racks.forEach((r, i) => steel.setColorAt(i, r.p.stage === 'ANNOUNCED' ? cTmp.copy(cBase).lerp(cPhNow, padK * (r === hero && s > SEC * 4.7 ? 0.75 + 0.25 * beat : 1)) : cBase)); steel.instanceColor.needsUpdate = true;
+  outline.visible = s > SEC * 4.7 && s < SEC * 6.3;
+  steel.instanceMatrix.needsUpdate = glass.instanceMatrix.needsUpdate = led.instanceMatrix.needsUpdate = true;
+  if (dust) {
+    const on = s < SEC * 1.6; dust.visible = on;
+    if (on) {
+      const P = dust.geometry.attributes.position.array, D0 = dust.userData, F = dv; camAt(s); cam.updateMatrixWorld();
+      for (let i = 0; i < D0.n; i++) {
+        const u = sm((s - 0.03 - D0.delay[i] * SEC * 0.55) / (SEC * 0.8)), a = Math.sin(Math.PI * u), j = i * 3;
+        const b = jump !== null || still ? 1 : 1 - Math.pow(1 - cl((performance.now() - D0.born) / 1400 - D0.delay[i] * 0.5), 4);
+        F.set(D0.scat[j] + (D0.from[j] - D0.scat[j]) * b, D0.scat[j + 1] + (D0.from[j + 1] - D0.scat[j + 1]) * b, D0.scat[j + 2] + (D0.from[j + 2] - D0.scat[j + 2]) * b).applyMatrix4(cam.matrixWorld);
+        P[j] = F.x + (D0.to[j] - F.x) * u + a * D0.swirl[i] * 3;
+        P[j + 1] = F.y + (D0.to[j + 1] - F.y) * u + a * D0.arc[i];
+        P[j + 2] = F.z + (D0.to[j + 2] - F.z) * u + a * D0.swirl[(i + 7) % D0.n] * 3;
+      }
+      dust.geometry.attributes.position.needsUpdate = true;
+      dust.material.opacity = 1 - phase(s, SEC * 1.15, SEC * 1.5); dust.material.color.copy(cInk).lerp(cPeachD, phase(s, 0.1, SEC * 0.9));
+    }
+  }
+  camAt(s);
+  // the hall starts centred under the headline, then moves right to make room for the story cards
+  const w = innerWidth, h = innerHeight; cam.setViewOffset(w, h, -w * 0.16 * sm(s / SEC), 0, w, h); cam.updateProjectionMatrix();
+  return night;
+}
+const composer = new EffectComposer(renderer); composer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 1, 0.55, 0.42);
+composer.addPass(new RenderPass(scene, cam)); composer.addPass(bloom); composer.addPass(new OutputPass());
+function resize() { const w = innerWidth, h = innerHeight; cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setSize(w, h); composer.setSize(w, h); }
+addEventListener('resize', resize); resize();
+
+// ?s=3.9 freezes the story at that point and shows only that scene's card, for screenshots
+if (jump !== null) { document.body.classList.add('shot'); const sec = document.querySelectorAll('section')[Math.min(6, Math.floor(+jump / SEC))]; sec.classList.add('show', 'in'); sec.querySelectorAll('[data-c]').forEach(countUp); }
+// compile every material now, so the shatter and the glow do not stall the scroll the first time they appear
+[glass, shard, rain, ph, scan, outline, pad].forEach((o) => (o.visible = true)); renderer.compile(scene, cam); composer.render();
+let sNow = jump !== null ? +jump : scrollY / innerHeight;
+
+// ---- the particle headline: sample the real h1 on a canvas, place each lit pixel in 3D where the camera sees it
+const cInk = new THREE.Color(0x1F2147), cPeachD = new THREE.Color(0xF08A5E); let dust = null; const dv = new THREE.Vector3();
+async function buildDust() {
+  await document.fonts.ready;
+  const h1 = $('hGW'), cs = getComputedStyle(h1), r0 = h1.getBoundingClientRect(), fs = parseFloat(cs.fontSize);
+  const cw = Math.ceil(r0.width), ch = Math.ceil(fs * 1.3), c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const x = c.getContext('2d'); x.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; x.letterSpacing = cs.letterSpacing; x.textAlign = 'center'; x.fillStyle = '#000';
+  const txt = FMT.gw(VAL.announced_mw), mt = x.measureText(txt);
+  x.fillText(txt, cw / 2, ch / 2 + (mt.actualBoundingBoxAscent - mt.actualBoundingBoxDescent) / 2);
+  const px = x.getImageData(0, 0, cw, ch).data, step = Math.max(2, Math.round(fs / 72)), pts = [];
+  for (let yy = 0; yy < ch; yy += step) for (let xx = 0; xx < cw; xx += step) if (px[(yy * cw + xx) * 4 + 3] > 128) pts.push([r0.left + xx, r0.top + r0.height / 2 - ch / 2 + yy]);
+  // fit the sampled glyphs onto the box the real headline occupies on screen
+  const was = h1.textContent; h1.textContent = txt; const rng = document.createRange(); rng.selectNodeContents(h1); const rr = rng.getBoundingClientRect(); h1.textContent = was;
+  let bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9; pts.forEach(([a, b]) => { bx0 = Math.min(bx0, a); bx1 = Math.max(bx1, a); by0 = Math.min(by0, b); by1 = Math.max(by1, b); });
+  const kf = rr.width * 0.9 / (bx1 - bx0 || 1), cx = rr.left + rr.width / 2; pts.forEach((q) => { q[0] = cx + (q[0] - (bx0 + bx1) / 2) * kf; q[1] = rr.top + rr.height / 2 + (q[1] - (by0 + by1) / 2) * kf; });
+  const keep = pts.length > 16000 ? pts.filter(() => Math.random() < 16000 / pts.length) : pts, n = keep.length;
+  // the camera exactly as it stands at the top of the page
+  const saved = { x: par.x, y: par.y }; par.x = par.y = 0; camAt(0); cam.setViewOffset(innerWidth, innerHeight, 0, 0, innerWidth, innerHeight); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  const from = new Float32Array(n * 3), to = new Float32Array(n * 3), delay = new Float32Array(n), arc = new Float32Array(n), swirl = new Float32Array(n), scat = new Float32Array(n * 3), v = new THREE.Vector3();
+  const weights = racks.map((r) => r.h), total = weights.reduce((a, b) => a + b, 0);
+  keep.forEach(([sx, sy], i) => {
+    v.set(sx / innerWidth * 2 - 1, -(sy / innerHeight * 2 - 1), 0.5).unproject(cam).sub(cam.position).normalize();
+    const t = (20 - cam.position.z) / v.z; v.set(cam.position.x + v.x * t, cam.position.y + v.y * t, 20); cam.worldToLocal(v); from.set([v.x, v.y, v.z], i * 3);
+    let w = Math.random() * total, k = 0; while ((w -= weights[k]) > 0 && k < racks.length - 1) k++;
+    const r = racks[k]; to.set([r.x + (Math.random() - 0.5) * 0.6, Math.random() * r.h, r.z + (Math.random() - 0.5) * 0.9], i * 3);
+    delay[i] = (sx / innerWidth) * 0.6 + Math.random() * 0.4; scat.set([(Math.random() - 0.5) * 70, (Math.random() - 0.5) * 40, -10 - Math.random() * 60], i * 3); arc[i] = 1 + Math.random() * 4; swirl[i] = (Math.random() - 0.5) * 1.6;
+  });
+  par.x = saved.x; par.y = saved.y;
+  const geo = new THREE.BufferGeometry(); const start = from.slice(); for (let i = 0; i < n; i++) { v.fromArray(from, i * 3).applyMatrix4(cam.matrixWorld); start.set([v.x, v.y, v.z], i * 3); } geo.setAttribute('position', new THREE.BufferAttribute(start, 3));
+  dust = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x1F2147, size: step * kf * 0.8 * renderer.getPixelRatio(), sizeAttenuation: false, transparent: true, depthWrite: false }));
+  dust.frustumCulled = false; dust.visible = false; dust.userData = { n, from, to, delay, arc, swirl, scat, born: performance.now() }; scene.add(dust);
+}
+document.body.classList.add('dusty'); buildDust().catch(() => document.body.classList.remove('dusty'));
+
+// ---- point at a cabinet to see its project
+const hit = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ visible: false }), racks.length);
+racks.forEach((r, i) => { m.position.set(r.x, 0, r.z); m.scale.set(1, r.h, 1); m.updateMatrix(); hit.setMatrixAt(i, m.matrix); });
+const hov = new THREE.LineSegments(new THREE.EdgesGeometry(box), new THREE.LineBasicMaterial({ color: 0xFFFFFF, toneMapped: false })); hov.visible = false;
+scene.add(hit, hov);
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tip = $('tip'); let pointer = null, shown = -1;
+const STAGE = { ANNOUNCED: 'Announced only', SITE: 'Site secured', APPROVED: 'Approved', POWER: 'Power deal signed', BUILDING: 'Under construction', LIVE: 'Live' };
+addEventListener('pointermove', (e) => { par.tx = e.clientX / innerWidth - 0.5; par.ty = e.clientY / innerHeight - 0.5; pointer = e.target === renderer.domElement ? e : null; });
+addEventListener('pointerleave', () => (pointer = null));
+function hover() {
+  let idx = -1;
+  if (pointer && jump === null && sNow > SEC * 0.95 && sNow < SEC * 6.9) { ndc.set(pointer.clientX / innerWidth * 2 - 1, -(pointer.clientY / innerHeight * 2 - 1)); ray.setFromCamera(ndc, cam); const h = ray.intersectObject(hit)[0]; if (h) idx = h.instanceId; }
+  if (idx !== shown) {
+    shown = idx; hov.visible = idx >= 0; tip.style.opacity = idx >= 0 ? 1 : 0;
+    if (idx >= 0) { const r = racks[idx], p = r.p; hov.position.set(r.x, 0, r.z); hov.scale.set(1.12, r.h + 0.04, 1.12);
+      tip.innerHTML = `<b>${esc(p.name)}</b>${esc(p.place)}, ${esc(p.country)}<br>${p.mw.toLocaleString('en')} MW promised, ${STAGE[p.stage] || p.stage}<br>${Math.round(p.score * 100)}% likely to be built<div class="bar"><i class="${p.stage === 'ANNOUNCED' ? 'a' : ''}" style="width:${Math.round(p.score * 100)}%"></i></div>`; }
+  }
+  if (pointer && idx >= 0) { tip.style.left = pointer.clientX + 'px'; tip.style.top = pointer.clientY + 'px'; }
+}
+renderer.setAnimationLoop((t) => {
+  const target = jump !== null ? +jump : scrollY / innerHeight; sNow += (target - sNow) * (still ? 1 : 0.09); // a little inertia, so the scene glides
+  if (jump === null && !still) { par.x += (par.tx - par.x) * 0.05; par.y += (par.ty - par.y) * 0.05; }
+  const n = draw(sNow, still ? 0 : t); hover();   // reduced motion: no pulsing, the scene only follows the scroll
+  // bloom only at night: by day the bright background would wash out
+  if (n > 0.01) { bloom.strength = 0.7 * n; bloom.threshold = 0.62; bloom.radius = 0.35; composer.render(); } else renderer.render(scene, cam);
+});
+
+// ---- chapter fades, counters and the progress rail
+const secs = [...document.querySelectorAll('section')], rail = $('rail');
+const NAMES = ['The total', 'The promise', 'The check', 'The gap', 'The phantoms', 'The biggest phantom', 'Every day'];
+secs.forEach((sec, i) => { const a = document.createElement('a'); a.href = '#'; a.setAttribute('aria-label', NAMES[i] || `Scene ${i + 1}`); a.title = NAMES[i] || ''; a.onclick = (e) => { e.preventDefault(); sec.scrollIntoView({ behavior: 'smooth' }); }; rail.append(a); });
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  // a scene that is scrolling away fades its card, so the card never slides under the logo pill
+  const on = e.isIntersecting && e.boundingClientRect.top > -0.35 * innerHeight;
+  e.target.classList.toggle('in', on); rail.children[secs.indexOf(e.target)].classList.toggle('on', on);
+  if (on) e.target.querySelectorAll('[data-c]').forEach(countUp);
+}), { threshold: [0.45, 0.6, 0.7] });
+secs.forEach((s) => io.observe(s));
+window.__story = true;
+</script>
+<script>
+// the end tiles and the Ask box open the running app.
+// the story is served by the app itself (at story.html), so the app is the folder it sits in
+const APP = new URL('.', location.href).href;
+document.querySelectorAll('[data-to]').forEach((a) => (a.href = APP + a.dataset.to));
+document.getElementById('ask').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = e.target.q.value.trim();
+  location.href = APP + 'phantom' + (q ? '?ask=' + encodeURIComponent(q) : '');
+});
+// if the 3D script never runs (blocked CDN, old browser), show the story as plain text instead of a blank page
+setTimeout(() => { if (!window.__story) document.body.classList.add('flat'); }, 4000);
+</script>
+</body>
+</html>

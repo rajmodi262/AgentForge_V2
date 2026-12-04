@@ -25,7 +25,7 @@ _WS = re.compile(r"\s+")
 _TRANS = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-", " ": " "})
 
 LAYER_WORDS = {
-    "ANNOUNCED": r"announc|plan|invest|propos|unveil|mou|memorandum|intend|will|to build|to develop|set up|commit|deal|agreement|partner|expan|launch|tenant|lease",
+    "ANNOUNCED": r"announc|plan|invest|propos|unveil|mou|memorandum|intend|\bwill\b|to build|to develop|set up|commit|deal|agreement|partner|expan|launch|tenant|lease",
     "SITE": r"\bland\b|acre|hectare|site|plot|parcel|lease|acquir|purchas|bought",
     "APPROVED": r"approv|clearance|permit|licen[cs]|sanction|consent|nod|green light|authori[sz]",
     # POWER means power is SECURED — not merely mentioned ("AI computing power" is not evidence)
@@ -33,7 +33,7 @@ LAYER_WORDS = {
              r"grid (?:connection|access|capacity (?:was |has been )?(?:allocated|approved|secured))|substation|"
              r"grid interconnection|interconnection agreement|"  # bare "interconnected" is usually networking, not power
              r"\b\d+\s?kv\b|\btnb\b|tenaga nasional|\bdiscom\b|transmission line|secured (?:\d+\s?mw of )?power|"
-             r"power (?:allocation|connection) (?:approved|granted|secured)|signed [^.]{0,40}\b(?:power|electricity|energy)\b[^.]{0,40}\b(?:agreement|deal)",
+             r"power (?:allocation|connection) (?:approved|granted|secured)|(?:approved|sanctioned) (?:input )?power (?:capacity|load)|signed [^.]{0,40}\b(?:power|electricity|energy)\b[^.]{0,40}\b(?:agreement|deal)",
     "BUILDING": r"construct|ground[- ]?break|broke ground|groundwork|\bbuild|\bepc\b|contractor|foundation stone|bhoomi|under way|underway|piling",
     "LIVE": r"operational|commission|launch|inaugurat|\blive\b|energi[sz]|went online|opened|opens|began operations|start(?:ed)? operations|ready for service|completion of|completed",
     "DELAYED": r"delay|postpon|pushed back|on hold|slip|behind schedule|deferr|paus",
@@ -53,7 +53,7 @@ _GENERIC_NAME_TOKENS = {
 
 
 # A positive stage needs a fact, not an intention: "must build substations" / "plans to sign a PPA"
-_HEDGE = re.compile(r"\b(must|needs? to|would need|will need|requires?|required|seeking|seeks|plans? to|planning to|proposed|intends? to|aims? to|in talks|negotiat"
+_HEDGE = re.compile(r"\b(must|working (?:closely )?(?:with [^.]{0,40})?to secure|needs? to|would need|will need|requires?|required|seeking|seeks|plans? to|planning to|proposed|intends? to|aims? to|in talks|negotiat"
                     r"|expected to|is set to|slated to|scheduled to|will (?:be|go|start|begin|open|commence|acquire|buy|sign)|to be (?:commissioned|operational|completed|built)"
                     r"|seeks?|seeking|mulls?|eyes|considering|weighs)\b", re.I)
 

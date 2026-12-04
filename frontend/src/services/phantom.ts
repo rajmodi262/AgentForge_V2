@@ -1,7 +1,7 @@
 /**
  * Phantom Hunter — API client
  */
-import { API_BASE } from './api';
+import { API_BASE, errorText } from './api';
 
 export interface CallSegment { segment: string; priority: number; reasons: string[] }
 export interface PhProject {
@@ -31,7 +31,7 @@ export interface Summary {
   by_state: { place: string; projects: number; announced_mw: number; reality_mw: number }[];
   stages: Record<string, number>;
   articles: { total: number; full_text: number; headline_only: number; relevant: number; extracted: number };
-  mentions: number; claims_verified_pct: number | null; anomalies: Record<string, number>;
+  data_date?: string | null; mentions: number; claims: number; claims_verified_pct: number | null; anomalies: Record<string, number>;
 }
 export interface Signal { project_id: string; project: string; layer: string; quote: string; date: string | null; source: string; url: string; reality_score: number; country: string | null }
 export interface ChatAnswer { answer: string; sources: { id: string; project_id: string; name: string; url: string | null; title: string | null }[] }
@@ -39,10 +39,13 @@ export interface ChatAnswer { answer: string; sources: { id: string; project_id:
 export interface PilotStep { tool: string; target: string; reason: string; ran: boolean; result?: string }
 export interface PilotSession { id: string; status: string; started_at: string | null; stats: { actions?: number; error?: string } | null; log: PilotStep[] | null }
 
-function authHeaders(): Record<string, string> {
-  const t = localStorage.getItem('agentforge_token');
-  return t ? { Authorization: `Bearer ${t}` } : {};
+const ALSO: Record<string, string> = { bangalore: 'bengaluru', gurgaon: 'delhi ncr', gurugram: 'delhi ncr', vizag: 'visakhapatnam', bombay: 'mumbai', calcutta: 'kolkata', madras: 'chennai', jio: 'reliance', ambani: 'reliance', aws: 'amazon' };
+/** Every word of the search has to appear in the project's name, developer, place or stage. */
+export function matches(p: PhProject, text: string): boolean {
+  const hay = [p.name, p.developer, p.city, p.state, p.country, p.stage_name].join(' ').toLowerCase();
+  return text.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w) || (ALSO[w] != null && hay.includes(ALSO[w])));
 }
+
 
 // Read-only demo build (VITE_DEMO=1): no server, every GET is a JSON file written by backend/app/phantom/demo.py
 export const DEMO = import.meta.env.VITE_DEMO === '1';
@@ -50,19 +53,29 @@ const DEMO_BASE = `${import.meta.env.BASE_URL}demo/`;
 /** Same rule as demo.file_name() in the backend. */
 export const demoFile = (path: string) => `${path.replace(/^\//, '').replace(/[^A-Za-z0-9-]/g, '_')}.json`;
 
+/** An expired session: drop the token and go to sign-in, which brings you back here afterwards. */
+function expired(r: Response) {
+  if (r.status !== 401 || DEMO) return;
+  localStorage.removeItem('ph_signed_in');
+  const here = location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') + location.search;
+  location.replace(`${import.meta.env.BASE_URL}login?expired=1&from=${encodeURIComponent(here)}`);
+}
+
 async function get<T>(path: string): Promise<T> {
-  const r = await fetch(DEMO ? DEMO_BASE + demoFile(path) : `${API_BASE}/phantom${path}`, { headers: authHeaders() });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `HTTP ${r.status}`);
+  const r = await fetch(DEMO ? DEMO_BASE + demoFile(path) : `${API_BASE}/phantom${path}`, DEMO ? undefined : { credentials: 'include' });
+  expired(r);
+  if (!r.ok) throw new Error(errorText(await r.json().catch(() => null)) || `HTTP ${r.status}`);
   return r.json();
 }
 
-async function post<T>(path: string, body?: unknown): Promise<T> {
+async function post<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   if (DEMO) throw new Error('This is the read-only online demo. Hunts, questions and edits need the full app: see the README on GitHub.');
   const r = await fetch(`${API_BASE}/phantom${path}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
-    body: body ? JSON.stringify(body) : undefined,
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+    body: body ? JSON.stringify(body) : undefined, signal,
   });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `HTTP ${r.status}`);
+  expired(r);
+  if (!r.ok) throw new Error(errorText(await r.json().catch(() => null)) || `HTTP ${r.status}`);
   return r.json();
 }
 
@@ -72,7 +85,7 @@ export const phantom = {
   whoToCall: (segment: string) => get<{ segment: string; projects: PhProject[] }>(`/who-to-call?segment=${segment}&limit=8`),
   project: (id: string) => get<ProjectDetail>(`/projects/${id}`),
   debate: (id: string, refresh = false) => post<Debate>(`/projects/${id}/debate${refresh ? '?refresh=true' : ''}`),
-  ask: (question: string, history: string[] = []) => post<ChatAnswer>('/ask', { question, history: history.slice(-3) }),
+  ask: (question: string, history: string[] = [], signal?: AbortSignal) => post<ChatAnswer>('/ask', { question, history: history.slice(-3) }, signal),
   feedback: (kind: 'answer' | 'project', subject: string, useful: boolean, note?: string) => post<{ saved: boolean }>('/feedback', { kind, subject: subject.slice(0, 500), useful, note: note || null }),
   autopilot: () => get<{ sessions: PilotSession[] }>('/autopilot'),
   signals: () => get<{ signals: Signal[]; anomalies: { project_id: string; project: string; kind: string; severity: string; message: string }[] }>('/signals'),
@@ -85,12 +98,16 @@ export const phantom = {
 
 export const WS_BASE = API_BASE.replace('http://', 'ws://').replace('https://', 'wss://').replace('/api/v1', '');
 
+// Evidence ladder on one scale, light to deep blue; setbacks in the peach family. All are text-safe on white.
 export const STAGE_COLORS: Record<string, string> = {
-  ANNOUNCED: '#94a3b8', SITE: '#a78bfa', APPROVED: '#60a5fa', POWER: '#f59e0b', BUILDING: '#06b6d4', LIVE: '#10b981',
-  FINANCED: '#e879f9', DELAYED: '#fb923c', CANCELLED: '#ef4444', OPPOSITION: '#f87171', SCALED_DOWN: '#fbbf24',
+  ANNOUNCED: '#6B6E9E', SITE: '#5A7FB5', APPROVED: '#4A74B0', POWER: '#3D69AC', BUILDING: '#2F5FA8', LIVE: '#1C3F7A',
+  FINANCED: '#4A4D78', DELAYED: '#B0603E', CANCELLED: '#A3452A', OPPOSITION: '#A3452A', SCALED_DOWN: '#B0603E',
 };
 
-export const scoreColor = (s: number) => (s >= 0.7 ? '#10b981' : s >= 0.45 ? '#f59e0b' : '#ef4444');
+// likely >= 70% deep blue, at risk 45-70% muted ink, phantom risk < 45% deep peach
+export const scoreColor = (s: number) => (s >= 0.7 ? '#2F5FA8' : s >= 0.45 ? '#6B6E9E' : '#A3452A');
+/** A date as "20 Nov 2026" (the ISO form confused readers). */
+export const fmtDate = (iso?: string | null) => (iso ? new Date(iso.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
 export const fmtMW = (mw: number | null | undefined) =>
   mw == null ? '—' : mw >= 1000 ? `${(mw / 1000).toFixed(mw >= 10000 ? 0 : 1)} GW` : `${Math.round(mw)} MW`;
 
@@ -101,6 +118,7 @@ export interface PowerBrief {
   grid_position: GridPosition; grid_label: string; secured: boolean; utilities: string[]; grid_kv: number | null; grid_mva: number | null;
   substation: string | null; onsite: string[]; renewable: string[]; cooling: string[]; rack_kw: number | null; pue: number | null; water: string[];
   contractors: string[]; equipment: string[]; financiers: string[]; n_facts: number;
+  basis_quote?: string | null;   // the sentence the grid position rests on
 }
 export interface Share { mw: number; share: number | null; projects: number }
 export interface PowerHeadline {
@@ -154,7 +172,8 @@ export const lab = {
 };
 
 export const GRID_COLORS: Record<GridPosition, string> = {
-  ENERGIZED: '#10b981', AGREEMENT: '#22d3ee', POWER_DEAL: '#a78bfa', UNDER_CONSTRUCTION: '#f59e0b', APPLIED: '#fb923c', NO_EVIDENCE: '#f43f5e',
+  // text-safe on white: secured positions in deep blue, fading to muted ink, no evidence in deep peach
+  ENERGIZED: '#2F5FA8', AGREEMENT: '#3D69AC', POWER_DEAL: '#4A74B0', UNDER_CONSTRUCTION: '#5A7FB5', APPLIED: '#6B6E9E', NO_EVIDENCE: '#A3452A',
 };
 export const GRID_ORDER: GridPosition[] = ['ENERGIZED', 'AGREEMENT', 'POWER_DEAL', 'UNDER_CONSTRUCTION', 'APPLIED', 'NO_EVIDENCE'];
 export const pct = (x: number | null | undefined, digits = 0) => (x == null ? '—' : `${(x * 100).toFixed(digits)}%`);

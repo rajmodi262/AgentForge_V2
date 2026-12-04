@@ -58,6 +58,8 @@ WEIGHTS = {"single_source": -0.3, "multi_source": 0.3, "headline_only": -0.2, "f
 WEIGHT_LABELS = {"single_source": "Single source", "multi_source": "3+ independent sources", "headline_only": "Headline-only evidence",
                  "financed": "Financing secured", "power_partner": "Named power partner", "delayed": "Delayed", "opposition": "Opposition",
                  "scaled_down": "Scaled down", "gone_quiet": "Gone quiet (18+ months)", "target_passed": "Target date passed"}
+NEG_LABEL = {"CANCELLED": "Reported cancelled", "DELAYED": "Reported delayed", "OPPOSITION": "Opposition reported", "SCALED_DOWN": "Reported scaled down"}
+NEG_SEVERITY = {"CANCELLED": "high", "DELAYED": "medium", "OPPOSITION": "medium", "SCALED_DOWN": "medium"}
 NEG = {"CANCELLED": None, "DELAYED": WEIGHTS["delayed"], "OPPOSITION": WEIGHTS["opposition"], "SCALED_DOWN": WEIGHTS["scaled_down"]}
 
 logit = lambda p: math.log(p / (1 - p))  # noqa: E731
@@ -105,11 +107,11 @@ def reality(p: Dict[str, Any], now: Optional[datetime] = None, priors: Optional[
         x += WEIGHTS[key]
         br.append({"key": key, "term": term, "delta": round(WEIGHTS[key], 2), "why": why})
 
-    n_src = len(p.get("article_ids") or [])
+    n_src = p.get("publishers") or len(p.get("article_ids") or [])
     if n_src <= 1:
-        add("single_source", "Single source", "only one article reports this project")
+        add("single_source", "Single source", "only one publisher reports this project")
     elif n_src >= 3:
-        add("multi_source", f"{n_src} independent sources", "corroborated by three or more articles")
+        add("multi_source", f"{n_src} independent publishers", "corroborated by three or more different publishers")
 
     kinds = p.get("text_kinds") or []
     if kinds and all(k == "summary" for k in kinds):
@@ -166,15 +168,15 @@ def weakest_assumption(p: Dict[str, Any]) -> Dict[str, Any]:
         try_fix(labels["POWER"], lambda q: q["events"].append({"layer": "POWER"}))
     if next_layer and next_layer != "POWER":
         try_fix(labels[next_layer], lambda q: q["events"].append({"layer": next_layer}))
-    if len(p.get("article_ids") or []) <= 1:
-        try_fix("Only one source reports this project — it is uncorroborated",
-                lambda q: q["article_ids"].extend(["x", "y"]))
+    if (p.get("publishers") or len(p.get("article_ids") or [])) <= 1:
+        try_fix("Only one publisher reports this project — it is uncorroborated",
+                lambda q: (q["article_ids"].extend(["x", "y"]), q.__setitem__("publishers", 3)))
     kinds = p.get("text_kinds") or []
     if kinds and all(k == "summary" for k in kinds):
         try_fix("Evidence comes only from headlines (full articles were not accessible)",
                 lambda q: q.__setitem__("text_kinds", ["full"]))
     if not candidates:
-        return {"assumption": "Project is live — remaining risk is in later phases, not the first", "uplift": 0.0}
+        return {"assumption": "Already operating. The open question is only whether its later phases get built", "uplift": 0.0}
     return max(candidates, key=lambda c: c["uplift"])
 
 
@@ -192,18 +194,20 @@ def anomalies(p: Dict[str, Any], now: Optional[datetime] = None) -> List[Dict[st
         if lo and hi / lo > 1.35:
             first, last = sorted(cs, key=lambda c: (_aware(c["published"]) or now))[0], sorted(cs, key=lambda c: (_aware(c["published"]) or now))[-1]
             direction = "cut" if last["mw"] < first["mw"] else "raised"
-            out.append({"kind": "capacity_conflict", "severity": "high" if direction == "cut" else "medium",
-                        "message": f"Capacity {direction}: sources report {lo:g}–{hi:g} MW ({basis} basis)",
+            out.append({"kind": "capacity_conflict", "severity": "high" if direction == "cut" and lo / hi <= 0.5 else "medium",
+                        "message": f"Size {direction}: sources report {lo:g} to {hi:g} MW" + ("" if basis == "unknown" else f" ({basis} basis)"),
                         "details": {"values": [{"mw": c["mw"], "published": str(c["published"])} for c in cs]}})
     years = sorted([(_aware(d) or now, y) for d, y in p.get("target_years") or []])
     if len(years) >= 2 and years[-1][1] > years[0][1]:
-        out.append({"kind": "date_slip", "severity": "high",
+        out.append({"kind": "date_slip", "severity": "high" if years[-1][1] - years[0][1] >= 2 else "medium",
                     "message": f"Target date slipped from {years[0][1]} to {years[-1][1]}",
                     "details": {"years": [y for _, y in years]}})
     for e in p.get("events") or []:
         if e.get("layer") in NEG:
-            out.append({"kind": "negative_signal", "severity": "high",
-                        "message": f"{e['layer'].replace('_', ' ').title()}: {e.get('detail') or ''}".strip(),
+            q = " ".join((e.get("quote") or "").split())
+            q = q if len(q) <= 110 else q[:107].rsplit(" ", 1)[0] + "…"
+            out.append({"kind": "negative_signal", "severity": NEG_SEVERITY[e["layer"]],
+                        "message": f"{NEG_LABEL[e['layer']]}: “{q}”" if q else NEG_LABEL[e["layer"]],
                         "details": {"quote": e.get("quote"), "article_id": str(e.get("article_id"))}})
     stage = stage_of(p.get("events") or [])
     last = _aware(p.get("last_seen"))
@@ -251,7 +255,10 @@ def who_to_call(p: Dict[str, Any], score: float, now: Optional[datetime] = None)
         pr = round(100 * score * timing * size * open_factor)
         out[key] = {"segment": SEGMENTS[key], "priority": pr, "reasons": reasons + [why_t]}
 
-    if not p.get("power_partner") and stage <= 3:
+    secured = (p.get("power") or {}).get("secured")   # a signed grid agreement settles power as much as a named partner
+    if secured and not p.get("power_partner"):
+        seg("power", 0.2, [f"grid position already secured: {(p.get('power') or {}).get('grid_label', 'agreement signed').lower()}"])
+    elif not p.get("power_partner") and stage <= 3:
         seg("power", 1.0, ["no energy partner named yet", f"at {LAYERS[stage]} stage"])
     elif p.get("power_partner"):
         seg("power", 0.2, [f"power partner already named: {p['power_partner']}"])

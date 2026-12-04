@@ -4,7 +4,7 @@
 
 ### Every data centre announced is a promise. This tells you which ones are real.
 
-**An agentic intelligence engine that reads the news on 451 data-centre projects across India, Malaysia, Singapore and Indonesia, verifies every claim against its source, maps who actually has power, and then tests its own predictions against what happened, including the ones it got wrong.**
+**An agentic intelligence engine that reads the news on 398 data-centre projects across India, Malaysia, Singapore and Indonesia, verifies every claim against its source, maps who actually has power, and then tests its own predictions against what happened, including the ones it got wrong.**
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
@@ -31,7 +31,7 @@
 
 - **The problem.** Data-centre announcements in South-East Asia and India add up to far more capacity than will ever be built. Sales and investment teams waste months on projects that are only press releases.
 - **What it does.** Reads the public news on every project, keeps only claims it can prove from the article, and scores how far each project really is: announced, site, approval, **power**, construction, live.
-- **What it found.** 78 GW announced, about 31 GW likely. Only 13% of announced capacity has secured power.
+- **What it found.** 57 GW announced, about 21 GW likely. Only 12% of announced capacity has secured power.
 - **The honest result.** Once construction starts the score is well calibrated. **Before construction it cannot yet tell real projects from talk**: public news does not carry that signal. Filings do, and that is the next data source.
 
 ---
@@ -41,12 +41,14 @@
 | | |
 |---|---|
 | 📰 **Articles read** | **2,678** news articles from Bing News, Google News, GDELT and Firecrawl (783 in full text) |
-| 🏗️ **Projects resolved** | **451** projects (India 285 · Malaysia 113 · Indonesia 45 · Singapore 8), de-duplicated from 1,585 verified mentions |
-| ⚡ **Announced → likely** | **78.2 GW announced → 31.3 GW reality-weighted (40%)**. About 47 GW is phantom risk |
-| 🔌 **Secured power** | Only **13%** of announced capacity is operating or has a verified grid agreement |
+| 🏗️ **Projects resolved** | **398** projects (India 246 · Malaysia 103 · Indonesia 41 · Singapore 8), de-duplicated from 1,585 verified mentions |
+| ⚡ **Announced → likely** | **57.1 GW announced → 21.2 GW reality-weighted (37%)**. About 36 GW is phantom risk |
+| 🔌 **Secured power** | Only **12%** of announced capacity is operating or has a verified grid agreement |
 | ✅ **Fact-checker** | **98.5%** of 5,301 planted errors caught, **0** false rejections in 2,392 untouched fields |
 | 🎯 **Recall** | **89%** of 36 pipeline sites from four published lists found |
-| 📉 **Backtest** | 426 cases replayed at four cutoffs. Calibrated once construction starts; **no predictive skill before it.** [Why that's the most useful result →](#-the-honest-part) |
+| 📉 **Backtest** | 419 cases replayed at four cutoffs. Calibrated once construction starts; **no predictive skill before it.** [Why that's the most useful result →](#-the-honest-part) |
+
+**Why these numbers dropped on 3 December 2026.** They used to read 451 projects and 78.2 GW. A check of the data found duplicates counted twice, company-wide totals credited to one site, and quotes about a different project in the same article. New rules remove those, and everything above was regenerated from the same articles. A second pass on 4 December merged six more duplicates ("2nd" and "KUL2" written for the same building, and sites in Korea, Japan or Thailand filed under a South-East Asian name): 410 became 398. The screenshots below still show the older numbers and layout.
 
 ---
 
@@ -117,7 +119,7 @@ The other scouts ask a search engine. [`firehose.py`](backend/app/phantom/fireho
 
 It took **16 minutes** (980 seconds over two runs; the second resumed from the first) with 8 parallel downloads. Files are processed in memory and never saved, failures are retried, and a stopped run resumes.
 
-**How good are the 688?** Mostly not project news. In a random sample of 50, **4 name a specific project** in the four countries (two are the same story), 23 are about the regional market and 23 are noise ([labels](audit/firehose_sample.csv): one AI pass over headlines, not checked by a person). These are candidate links: they are **not** in the 451 projects, and the published numbers do not use them. Stories that mention a data centre only in the body, or that are not in English, are missed.
+**How good are the 688?** Mostly not project news. In a random sample of 50, **4 name a specific project** in the four countries (two are the same story), 23 are about the regional market and 23 are noise ([labels](audit/firehose_sample.csv): one AI pass over headlines, not checked by a person). These are candidate links: they are **not** in the tracked projects, and the published numbers do not use them. Stories that mention a data centre only in the body, or that are not in English, are missed.
 
 ```bash
 cd backend && python -m app.phantom.firehose --start 2026-11-03 --days 30
@@ -125,13 +127,13 @@ cd backend && python -m app.phantom.firehose --start 2026-11-03 --days 30
 
 ---
 
-**Reading the links (3 Dec, on a copy of the database):** `--ingest` fetched 683 pages (610 in full); 328 were relevant and gave 209 mentions from 106 articles. Projects went from 451 to 494, with 48 new ids. The new rows are **not clean** (a Michigan site placed in Delhi, a wafer factory, several duplicates), so they were not added to the 451.
+**Reading the links (3 Dec, on a copy of the database):** `--ingest` fetched 683 pages (610 in full); 328 were relevant and gave 209 mentions from 106 articles. Projects went from 451 to 494, with 48 new ids. The new rows are **not clean** (a Michigan site placed in Delhi, a wafer factory, several duplicates), so they were not added. (The 451 is the count before the 3 December rules; it is 398 now.)
 
 ## 🤖 Ask, autopilot and debate checks
 
 | What | Measured | Caveat |
 |---|---|---|
-| **Ask the Tracker** ([ask_eval.py](backend/app/phantom/ask_eval.py)) | Held-out questions: 4/20 before, **16/20** after, first look. Fresh questions: **17/20**, first look | One author wrote questions and code; a few misses were fixed afterwards and not re-scored |
+| **Ask the Tracker** ([ask_eval.py](backend/app/phantom/ask_eval.py)) | Held-out questions: 4/20 before, **16/20** after, first look. Fresh questions: **17/20**, first look | Both scores were measured **before** the 3 December rewrite of Ask, which has no fresh score yet. One author wrote questions and code |
 | **Autopilot** ([autopilot.py](backend/app/phantom/autopilot.py)) | One live session on a database copy: investigated one project, then hunted India (382 new articles) | One session shows it runs, not that it chooses well. The new evidence was not checked by a person |
 | **Debates** ([debate_eval.py](backend/app/phantom/debate_eval.py)) | 12 debates, 48 points: 4 dropped by the source check, 0 for an invented figure | Checks sources and figures, not whether the argument is wise |
 
@@ -144,13 +146,13 @@ History is replayed at four cutoffs (mid-2022 to mid-2025). At each one, every p
 | What was tested | Result |
 |---|---|
 | Projects already under construction when scored | ✅ **Well calibrated**: high scores come true. The score sizes the real pipeline. |
-| Projects not yet under construction (the fair test: 208 cases, out of sample) | ❌ **AUC 0.57, interval 0.42–0.70: not distinguishable from a coin flip.** Brier 0.146: better than a flat 35% (0.172), worse than the hindsight base rate (0.137). |
-| "Phantom risk" calls before construction | 84% right, but 84% of all such projects never progressed. **No better than chance.** |
-| Re-fitting the priors on outcomes | Did not help out of sample (fitted 0.146 vs stated 0.143). |
+| Projects not yet under construction (the fair test: 207 cases, out of sample) | ❌ **AUC 0.56, interval 0.40–0.70: not distinguishable from a coin flip.** Brier 0.153: better than a flat 35% (0.178), slightly worse than the hindsight base rate (0.150). |
+| "Phantom risk" calls before construction | 82% right, but 82% of all such projects never progressed. **No better than chance.** |
+| Re-fitting the priors on outcomes | Did not help out of sample (fitted 0.153 vs stated 0.145; the stated priors rank at AUC 0.62, interval 0.50–0.74, still touching a coin flip). |
 
 **What it means.** The news published before ground is broken does not carry the signal that separates real projects from talk. No amount of model tuning fixes that. The signal lives in **filings**: supply agreements, environmental clearances and land records. That is the next data source, and the backtest harness is ready to measure whether it works.
 
-An earlier version reported "Brier 0.097, twice as good as the base rate". That number came from too few cases and an easy subset. As the backtest grew (233 → 333 → 426 cases) the pre-construction ranking moved 0.59 → 0.47 → 0.57, every time with an interval that includes a coin flip. The noise is the finding. Full detail is in [`PHANTOM_EVAL.md`](PHANTOM_EVAL.md) §6.
+An earlier version reported "Brier 0.097, twice as good as the base rate". That number came from too few cases and an easy subset. As the backtest grew (233 → 333 → 426 cases) the pre-construction ranking moved 0.59 → 0.47 → 0.57, the 3 December data rules moved it to 0.49 (424 cases) and the 4 December duplicate merges to 0.56 (419 cases), every time with an interval that includes a coin flip. The noise is the finding. Full detail is in [`PHANTOM_EVAL.md`](PHANTOM_EVAL.md) §6.
 
 ---
 
@@ -176,11 +178,11 @@ An earlier version reported "Brier 0.097, twice as good as the base rate". That 
 | Test | What it proves | Result |
 |---|---|---|
 | **Planted errors** | Real mentions corrupted field by field, re-verified | 98.5% caught, 0 false rejections |
-| **Evidence audit** | Random verified quotes graded: right stage, right project? | 62.5% → **77.5%** on a fresh sample *(first-pass AI labels; human relabelling pending)* |
+| **Evidence audit** | Random verified quotes graded: right stage, right project? | 62.5% → **77.5%** on a fresh sample *(first-pass AI labels; measured before the 3 December rules and not repeated since; human relabelling pending)* |
 | **Recall** | 42 sites from Wikipedia, Black Ridge, Mordor, DCK | **89%** of pipeline sites found |
 | **Coverage-agent ablation** | What the agentic loop adds over fixed queries | +29 projects from 32 self-written queries |
 | **Calibration backtest** | Does the score mean what it says? | See [The honest part](#-the-honest-part) |
-| **Unit tests** | Verifier, resolver, power rules, scouts and robots.txt, merge queue, import, backtest maths, API client | **166 backend + 18 front-end** (no LLM, no network), run on every push |
+| **Unit tests** | Verifier, resolver, power rules, scouts and robots.txt, merge queue, import, backtest maths, API client | **172 backend + 20 front-end** (no LLM, no network), run on every push |
 
 Every number on this page is regenerated by a script: `python -m app.phantom.evaluate`, `python -m app.phantom.analysis`, `python -m app.phantom.backtest`.
 
@@ -202,7 +204,9 @@ uvicorn app.main:app --port 8000                       # first start loads the r
 cd phantom-hunter/frontend && npm install && npm run dev  # open http://localhost:5180/phantom and register
 ```
 
-On first start the backend fills an empty database from `backend/seed/phantom_seed.json.gz`: 451 projects, 2,678 article records (metadata only, no article bodies), 1,585 verified mentions and 1,404 evidence quotes. Turn it off with `PHANTOM_AUTO_SEED=false`.
+On first start the backend fills an empty database from `backend/seed/phantom_seed.json.gz`: 398 projects, 2,678 article records (metadata only, no article bodies), 1,585 verified mentions and 1,112 evidence quotes. Turn it off with `PHANTOM_AUTO_SEED=false`.
+
+**Port 5180 busy?** Set `PORT=5190` before `npm run dev`, and `FRONTEND_URL=http://localhost:5190` before starting the backend so it accepts the new address.
 
 ### Collect fresh data
 
@@ -271,9 +275,9 @@ This started as **AgentForge**, a seven-agent engine that turned a startup idea 
 ## ⚠️ Limitations
 
 - **The score is a measuring tool, not a forecaster.** It cannot yet predict which pre-construction projects will be built (see [The honest part](#-the-honest-part)).
-- **Public news only.** It names a power supplier for just 14 of 451 projects. A filings scout is built (`targeted.py filings`) and waits on search credits.
-- **Singapore and Indonesia are thin.** One free-feed hunt each: 8 and 45 projects. Singapore's figure is genuinely small (new capacity was frozen for years) and only counts projects the text itself places there, not every "Singapore-based" developer.
-- **57% of projects rest on a single source.** Announced capacity is an upper bound; a few duplicates survive by design for human review.
+- **Public news only.** It names a power supplier for just 14 of 398 projects. A filings scout is built (`targeted.py filings`) and waits on search credits.
+- **Singapore and Indonesia are thin.** One free-feed hunt each: 8 and 44 projects. Singapore's figure is genuinely small (new capacity was frozen for years) and only counts projects the text itself places there, not every "Singapore-based" developer.
+- **54% of projects rest on a single source.** Announced capacity is an upper bound; a few duplicates survive by design for human review.
 - **The evidence audit is AI-labelled** until two people regrade it. The blind grading kit is in [`audit/human/`](audit/human).
 
 ## 🔭 Next steps

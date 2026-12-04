@@ -40,7 +40,7 @@ def test_the_resolver_applies_a_human_merge_and_only_that():
     t = datetime(2026, 1, 1, tzinfo=timezone.utc)
     m = lambda i, name, dev, city, mw: {"id": i, "article_id": f"art{i}", "text_kind": "full", "published": t,  # noqa: E731
                                         "data": {"project_name": name, "developer": dev, "country": "India", "city": city, "capacity_mw": mw, "events": []}}
-    ms = [m(A, "Reliance Jio Vizag AI campus", "Reliance Jio", "Visakhapatnam", 1000), m(B, "Digital Connexion Vizag cluster", "Digital Connexion", "Visakhapatnam", 1000),
+    ms = [m(A, "Yotta Vizag AI campus", "Yotta", "Visakhapatnam", 1000), m(B, "Hiranandani Vizag cluster", "Hiranandani", "Visakhapatnam", 1000),
           m(C, "Sify Vizag campus", "Sify", "Visakhapatnam", 500)]
     assert len(resolve([dict(x) for x in ms])) == 3
     merged = resolve([dict(x) for x in ms], {M.pair_key(A, B): M.MERGE})
@@ -49,6 +49,17 @@ def test_the_resolver_applies_a_human_merge_and_only_that():
     assert big["anchor"] == A and big["capacity_mw"] == 1000 and len(big["article_ids"]) == 2     # counted once, sources pooled
     assert len(resolve([dict(x) for x in ms], {M.pair_key(A, B): M.DISTINCT})) == 3               # "distinct" never merges
     assert len(resolve([dict(x) for x in ms], {M.pair_key(A, D): M.MERGE})) == 3                  # a decision about a vanished project is ignored
+
+
+def test_a_joint_venture_reported_under_its_parent_is_one_project():
+    t = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    m = lambda i, dev, mw: {"id": i, "article_id": f"art{i}", "text_kind": "full", "published": t,  # noqa: E731
+                            "data": {"project_name": f"{dev} campus", "developer": dev, "country": "India", "city": "Visakhapatnam", "capacity_mw": mw, "events": []}}
+    ms = [m(A, "Reliance Jio", 1000), m(B, "Digital Connexion", 1000), m(C, "Reliance Jio", 1500)]
+    got = resolve([dict(x) for x in ms])
+    assert sorted(c["capacity_mw"] for c in got) == [1000, 1500]                                  # the other size stays apart
+    assert next(c for c in got if c["capacity_mw"] == 1000)["developer"] == "Digital Connexion"
+    assert len(resolve([dict(x) for x in ms], {M.pair_key(A, B): M.DISTINCT})) == 3                # a person can still overrule it
 
 
 def test_decisions_are_stored_validated_and_changeable(db_session):

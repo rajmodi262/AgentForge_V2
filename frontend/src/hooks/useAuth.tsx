@@ -50,7 +50,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const me = await api.getMe();
       setUser(me);
     } catch (err: any) {
-      const msg = err?.detail || 'Login failed. Please check your credentials.';
+      // fetch throws TypeError when the server can't be reached; that is not a wrong password
+      const msg = err instanceof TypeError ? 'The server could not be reached. Check that the backend is running, then try again.' : err?.detail || 'Login failed. Please check your credentials.';
       setError(msg);
       throw err;
     }
@@ -63,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const me = await api.getMe();
       setUser(me);
     } catch (err: any) {
-      const msg = err?.detail || 'Registration failed. Please try again.';
+      const msg = err instanceof TypeError ? 'The server could not be reached. Check that the backend is running, then try again.' : err?.detail || 'Registration failed. Please try again.';
       setError(msg);
       throw err;
     }

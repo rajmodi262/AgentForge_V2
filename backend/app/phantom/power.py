@@ -337,9 +337,14 @@ def dossier(facts: List[Dict[str, Any]], stage: int, power_events: Iterable[Dict
 
     kv, mva, rack, pue = vals("grid_kv"), vals("grid_mva"), vals("rack_kw"), vals("pue")
     sub = vals("substation")
+    power_events = list(power_events)
     pos = grid_position(stage, facts, power_events)
+    # the sentence the position rests on, so a list of "grid agreement signed" never shows a row with nothing behind it
+    basis = next((f["quote"] for f in facts if f["field"] == "grid" and f["value"] == "agreement"), None) \
+        or next((e.get("quote") for e in power_events if GRID_AGREEMENT.search(e.get("quote") or "")), None) \
+        or next((e.get("quote") for e in power_events), None)
     return {
-        "grid_position": pos, "grid_label": GRID_LABEL[pos], "secured": pos in SECURED,
+        "grid_position": pos, "grid_label": GRID_LABEL[pos], "secured": pos in SECURED, "basis_quote": basis if pos != "ENERGIZED" else None,
         "utilities": vals("utility"), "grid_kv": max(kv) if kv else None, "grid_mva": max(mva) if mva else None,
         "substation": "dedicated" if "dedicated" in sub else ("mentioned" if sub else None),
         "onsite": vals("onsite"), "renewable": vals("renewable"), "cooling": vals("cooling"),
