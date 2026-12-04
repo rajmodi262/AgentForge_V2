@@ -144,7 +144,7 @@ export default function PhantomTime() {
           {mode === 'history'
             ? 'Drag the date or press play. Projects appear when first reported and climb the ladder only when verified evidence is published. Most never leave the bottom rung.'
             : 'Go back to a past date (the cutoff), score every project using only the news published by then, and compare with what happened afterwards. This is how we test the score.'}
-          {tl && <div style={{ fontSize: 13.5, marginTop: 8 }}>Shows the {tl.projects.length - tl.undated} projects whose news has a date; the other {tl.undated} of the tracker's {tl.projects.length} have no dated source, so they cannot be placed in time. Counts here are therefore lower than on the Overview.</div>}
+          {tl && <div style={{ fontSize: 13.5, marginTop: 8 }}>Shows the {tl.projects.length} projects whose news has a date; the other {tl.undated} of the tracker's {tl.projects.length + tl.undated} have no dated source, so they cannot be placed in time. Counts here are therefore lower than on the Overview.</div>}
         </PageHead>
         {err && <Fail msg={err} />}
         {!tl && !err && <Loading what="the timeline" />}

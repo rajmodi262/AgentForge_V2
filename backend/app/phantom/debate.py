@@ -66,8 +66,8 @@ async def run_debate(project: Dict[str, Any], evidence: List[Dict[str, Any]]) ->
     bear_sys = ("You are the BEAR analyst at a data-centre intelligence firm. Argue that this project is AT RISK or a PHANTOM "
                 "(announced but unlikely to be built). Use the evidence given AND the evidence that is missing — "
                 "e.g. no power agreement, single source, passed deadlines. Cite evidence ids for points that rely on evidence. 2–4 points.")
-    bull, m1 = await structured(bull_sys, brief, Side, max_tokens=700, tier="reason", agent="Bull")
-    bear, m2 = await structured(bear_sys, brief + "\n\nThe BULL argued:\n" + "\n".join(f"- {p.get('claim')}" for p in bull.get("points", [])), Side, max_tokens=700, tier="reason", agent="Bear")
+    bull, m1 = await structured(bull_sys, brief, Side, max_tokens=1000, tier="reason", agent="Bull")
+    bear, m2 = await structured(bear_sys, brief + "\n\nThe BULL argued:\n" + "\n".join(f"- {p.get('claim')}" for p in bull.get("points", [])), Side, max_tokens=1000, tier="reason", agent="Bear")
     bull_pts = _keep_cited(bull.get("points", []), n)
     # Bear may argue from *missing* evidence (no citation possible) — keep those, labelled as such
     bear_pts = _keep_cited(bear.get("points", []), n) + [

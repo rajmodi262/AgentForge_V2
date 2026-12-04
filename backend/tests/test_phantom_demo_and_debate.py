@@ -32,3 +32,13 @@ def test_demo_writes_every_page_and_stops_on_an_error(client, db_session, tmp_pa
     monkeypatch.setattr(demo, "paths", lambda *a: ["/projects/not-an-id"])
     with pytest.raises(RuntimeError):
         demo.write(client, tmp_path)
+
+
+def test_debate_schema_has_no_refs_for_hosted_models():
+    # gpt-oss on Groq ignores $defs and invents field names; the inlined schema must name "claim" and "cites" directly
+    import json
+    from app.phantom.debate import Side
+    from app.services.claude_service import inline_schema
+    s = inline_schema(Side)
+    assert "$ref" not in json.dumps(s) and "$defs" not in s
+    assert set(s["properties"]["points"]["items"]["properties"]) == {"claim", "cites"}

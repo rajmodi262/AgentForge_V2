@@ -83,7 +83,7 @@ const groupAlerts = (as: Alert[]) => {
   return [...by.values()];
 };
 
-// Kept outside the page: the local model needs ~20 s, so the answer must still be there if you leave and come back.
+// Kept outside the page: a laptop model needs ~20 s, so the answer must still be there if you leave and come back.
 let askMemo: { run: Promise<ChatAnswer>; answer?: ChatAnswer; asked: string[]; stop?: AbortController } | null = null;
 
 export default function PhantomHunter() {
@@ -129,7 +129,7 @@ export default function PhantomHunter() {
   useEffect(() => { lab.power('').then((r) => setPower(r.headline)).catch(() => setPower(null)); }, [summary]);
 
   const startHunt = async (region: string) => {
-    if (!window.confirm(`Start a live hunt in ${region}? It reads new articles and runs the local model on each one, which takes several minutes and changes the tracker's data.`)) return;
+    if (!window.confirm(`Start a live hunt in ${region}? It reads new articles and runs the AI model on each one, which takes several minutes and changes the tracker's data.`)) return;
     try {
       setHunting(true); setHuntLog([`Starting a hunt in ${region}…`]);
       known.current = new Set(all.map((x) => x.id)); setFresh(new Set());
@@ -211,7 +211,7 @@ export default function PhantomHunter() {
               </div>
             )
           }>
-          Every announced data centre is a promise. Software agents (small programs, some using a local AI model) read the public news, check every claim against its article, and score how likely each project is to be built.
+          Every announced data centre is a promise. Software agents (small programs, some using an AI model) read the public news, check every claim against its article, and score how likely each project is to be built.
         </PageHead>
         {error && <div style={{ marginBottom: 16 }}><Fail msg={error} /></div>}
 
@@ -254,7 +254,7 @@ export default function PhantomHunter() {
         {/* Ask the Tracker + live hunt */}
         <div style={{ display: 'grid', gridTemplateColumns: huntLog.length ? 'minmax(0,1.4fr) minmax(0,1fr)' : '1fr', gap: 16, marginBottom: 16 }}>
           <div style={card}>
-            <H note="answered from the project database by a small local AI model; every named project links to its article">Ask the Tracker</H>
+            <H note="an AI model sorts the question, the project database computes the answer; every named project links to its article">Ask the Tracker</H>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: colors.bgInput, border: `1px solid ${colors.borderLight}`, borderRadius: radii.pill, padding: '6px 6px 6px 18px' }}>
               <span style={{ color: colors.textMuted, display: 'flex' }}><Icon name="search" /></span>
               <input aria-label="Your question" autoFocus={q !== ''} disabled={DEMO} value={q} maxLength={500} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && ask()}
@@ -264,7 +264,7 @@ export default function PhantomHunter() {
             </div>
             {asking && (
               <div role="status" aria-live="polite" style={{ marginTop: 12, fontSize: 13.5, color: colors.textMuted, lineHeight: 1.5 }}>
-                <b style={{ color: colors.ink }}>Reading the tracker… {waited} s</b>. A small local AI model sorts the question, then the database computes the answer: usually about 20 seconds. You can open other pages meanwhile; the answer will wait here.{' '}
+                <b style={{ color: colors.ink }}>Reading the tracker… {waited} s</b>. An AI model sorts the question, then the database computes the answer: a few seconds online, about 20 on a laptop model. You can open other pages meanwhile; the answer will wait here.{' '}
                 <button type="button" onClick={cancel} style={{ ...linkBtn, color: colors.blueDeep, fontWeight: 600 }}>Cancel</button>
               </div>
             )}

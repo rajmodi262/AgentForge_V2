@@ -79,7 +79,7 @@ const TERMS = [
   ['TNB, CRESS', 'Tenaga Nasional Berhad, Malaysia’s grid company. CRESS is its scheme for buying green power from a third party.'],
   ['Grid agreement', 'A signed contract with the grid company to connect and supply the site: the step that makes power real.'],
   ['Sources', 'How many different publishers report the project. Two pages from one website count once.'],
-  ['Agents', 'Small programs, some using a local AI model, that each do one job: find news, read it, check it, score it.'],
+  ['Agents', 'Small programs, some using an AI model, that each do one job: find news, read it, check it, score it.'],
 ];
 export function Glossary() {
   return (

@@ -184,8 +184,8 @@ if DIST and DIST.is_dir():
     async def frontend(path: str):
         if path.startswith(("api/", "ws/")):
             raise HTTPException(status_code=404, detail="Not found")
-        f = (DIST / path).resolve()
-        if f.is_file() and DIST in f.parents:   # never serve a file outside the build folder
+        f = os.path.realpath(os.path.join(DIST, path))
+        if f.startswith(str(DIST) + os.sep) and os.path.isfile(f):   # never serve a file outside the build folder
             return FileResponse(f)
         if Path(path).suffix:
             raise HTTPException(status_code=404, detail="Not found")

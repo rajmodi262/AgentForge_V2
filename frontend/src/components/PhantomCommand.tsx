@@ -116,7 +116,7 @@ export function CommandBar() {
          </div>
           {(asking || answer) && (
             <div role="status" style={{ margin: 8, padding: 14, borderRadius: 16, background: colors.bgCardHover, color: colors.ink, fontSize: 14, lineHeight: 1.6 }}>
-              {asking ? <span style={{ color: colors.textMuted }}>Reading the evidence… a local AI model sorts the question first, usually about 20 seconds.</span> : (
+              {asking ? <span style={{ color: colors.textMuted }}>Reading the evidence… an AI model sorts the question first, usually a few seconds.</span> : (
                 <>
                   <div style={{ whiteSpace: 'pre-line' }}>{answer!.answer}</div>
                   {answer!.sources.map((s) => (

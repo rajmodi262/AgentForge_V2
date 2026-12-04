@@ -17,6 +17,9 @@ from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 from rapidfuzz import fuzz
+import string
+
+_EDGE = string.punctuation + string.whitespace   # str.strip, not a regex: no backtracking on long runs of spaces
 
 from app.database import SessionLocal
 from app.phantom.extract import KNOWN_DEVELOPERS
@@ -506,9 +509,9 @@ def settle_intent(question: str, q: Query, named: Dict[str, Any], rest: List[str
         q.intent = "total_mw"
     elif re.search(r"\b(how many|number of|count|kitne)\b", ql) and not rest and q.intent not in ("ranking", "largest"):
         q.intent = "count"
-    elif re.fullmatch(r"\W*(the )?(biggest|largest)( one| project)?\W*", ql):
+    elif re.fullmatch(r"(the )?(biggest|largest)( one| project)?", ql.strip(_EDGE)):
         q.intent = "largest"
-    elif re.match(r"\W*(is|are|will)\b(?!.*\bany\b)", ql) and q.outlook and named and not rest:
+    elif re.match(r"(is|are|will)\b(?!.*\bany\b)", ql.lstrip(_EDGE)) and q.outlook and named and not rest:
         q.intent, q.outlook = "list", None          # "is the Jamnagar one real?" wants its score, not only the real ones
     elif any(isinstance(v, list) for v in named.values()) and re.search(r"\b(vs|versus|compared?|than|wins?)\b", ql):
         q.intent = "summary"

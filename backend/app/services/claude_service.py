@@ -59,6 +59,24 @@ def strict_schema(schema: dict) -> dict:
     return walk(copy.deepcopy(schema))
 
 
+def inline_schema(model) -> dict:
+    """The model's JSON schema with every $ref replaced by its definition.
+    Some hosted models (gpt-oss on Groq) ignore $defs and invent field names, so the tool call fails."""
+    schema = model.model_json_schema()
+    defs = schema.pop("$defs", {})
+
+    def walk(node):
+        if isinstance(node, dict):
+            if "$ref" in node:
+                return walk(dict(defs[node["$ref"].rsplit("/", 1)[-1]]))
+            return {k: walk(v) for k, v in node.items() if k != "title"}
+        if isinstance(node, list):
+            return [walk(v) for v in node]
+        return node
+
+    return walk(schema)
+
+
 _ollama_probe = {"ok": False, "at": 0.0}
 
 
@@ -319,6 +337,8 @@ class ClaudeService:
         except Exception as e:
             logger.warning(f"Structured generation failed for {agent_name}: {e}, falling back to regular")
 
+        # without the schema the plain call invents its own field names and callers drop every item
+        system_prompt += "\n\nReply with only a JSON object that matches this JSON schema, with these exact field names:\n" + json.dumps(inline_schema(output_model))
         return await self.generate(system_prompt, user_message, agent_name, max_tokens)
 
     async def _claude_generate_structured(self, client, system_prompt, user_message, output_model, agent_name, max_tokens):
@@ -372,8 +392,7 @@ class ClaudeService:
     async def _groq_generate_structured(self, client, system_prompt, user_message, output_model, agent_name, max_tokens):
         """Groq structured output via function calling, validated with Pydantic."""
         import json as _json
-        schema = output_model.model_json_schema()
-        schema.pop("title", None)
+        schema = inline_schema(output_model)
 
         tool_def = {
             "type": "function",
