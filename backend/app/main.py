@@ -17,7 +17,7 @@ import os
 from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from sqlalchemy import text
@@ -31,6 +31,7 @@ from app.rate_limiter import limiter
 from app.middleware.request_id import RequestIDMiddleware
 from app.middleware.audit import AuditMiddleware
 from app.services.claude_service import get_claude_service
+from app.phantom.llm import NoAIProvider
 
 # Configure logging
 logging.basicConfig(
@@ -83,6 +84,11 @@ app.add_middleware(AuditMiddleware)
 # Rate limiting
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+@app.exception_handler(NoAIProvider)
+async def no_ai_provider(request, exc):
+    return JSONResponse(status_code=503, content={"detail": "This needs an AI model, and none is set up on this server. Browsing the tracker still works."})
 
 # Trusted hosts — prevent host header attacks
 app.add_middleware(

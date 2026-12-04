@@ -124,8 +124,10 @@ class Settings(BaseSettings):
         )
         if not self.mock_mode and not has_key:
             if is_production:
-                errors.append(
-                    "No AI API key is set in production! Set OPENROUTER_API_KEY, GROQ_API_KEY, ANTHROPIC_API_KEY or GEMINI_API_KEY."
+                # the tracker, scores and pages still work; every LLM call refuses (llm.NoAIProvider), it never makes answers up
+                warnings.append(
+                    "No AI API key is set: Ask, hunts and the Investigator are off. "
+                    "Set OPENROUTER_API_KEY, GROQ_API_KEY, ANTHROPIC_API_KEY or GEMINI_API_KEY to turn them on."
                 )
             else:
                 warnings.append(

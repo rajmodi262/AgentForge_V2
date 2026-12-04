@@ -17,6 +17,10 @@ from app.json_utils import loads_tolerant
 from app.services.claude_service import get_claude_service
 
 
+class NoAIProvider(RuntimeError):
+    """No model is configured or reachable. A RuntimeError, so existing callers that catch one still do."""
+
+
 def model_for(tier: str) -> Optional[str]:
     s = get_settings()
     if tier == "fast":
@@ -31,7 +35,7 @@ async def structured(system: str, user: str, model_cls: Type[BaseModel], max_tok
     svc = get_claude_service()
     if svc.mock_mode:
         # demo output must never become "evidence" in the real tracker
-        raise RuntimeError("No AI provider reachable (running in mock mode) - refusing to extract or argue from made-up output")
+        raise NoAIProvider("No AI provider reachable (running in mock mode) - refusing to extract or argue from made-up output")
     if svc.provider == "ollama":
         res = await svc._ollama_generate(system, user, max_tokens, schema=model_cls.model_json_schema(), model=model_for(tier),
                                          num_ctx=num_ctx, temperature=temperature)
@@ -48,7 +52,7 @@ async def text(system: str, user: str, max_tokens: int = 1024, tier: str = "reas
     """Free-form JSON-mode call (used where the shape is simple)."""
     svc = get_claude_service()
     if svc.mock_mode:
-        raise RuntimeError("No AI provider reachable (running in mock mode) - refusing to answer from made-up output")
+        raise NoAIProvider("No AI provider reachable (running in mock mode) - refusing to answer from made-up output")
     if svc.provider == "ollama":
         res = await svc._ollama_generate(system, user, max_tokens, model=model_for(tier))
     else:

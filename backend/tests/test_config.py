@@ -32,11 +32,11 @@ def test_production_rejects_default_jwt_secret():
         s.validate_on_startup()
 
 
-def test_production_requires_an_api_key():
+def test_production_starts_without_an_api_key():
+    # the pages work without a model; LLM calls refuse instead (test_phantom_api_limits)
     s = _settings(environment="production",
                   jwt_secret_key="a-strong-non-default-secret-0123456789")
-    with pytest.raises(ValueError):  # valid secret but no AI key
-        s.validate_on_startup()
+    s.validate_on_startup()  # must not raise
 
 
 def test_production_passes_with_secret_and_key():
