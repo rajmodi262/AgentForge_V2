@@ -23,7 +23,7 @@
 | Calibration backtest | History replayed at 4 cutoffs: 419 cases from 161 projects. **Once construction evidence exists the score is well calibrated; before it, the score does not predict.** Pre-construction, out of sample (207 cases): AUC 0.56 with an interval of 0.40–0.70, Brier 0.153 vs 0.178 for a flat 35% and 0.150 for the hindsight base rate. Phantom calls are right 83% of the time, against 82% for calling every pre-construction project a phantom. §6 of `PHANTOM_EVAL.md` |
 | Coverage agent ablation | its own follow-up queries added **+29 projects** (174 → 203) |
 | Analytics pack | Excel workbook (live SUMIFS + charts), Google Sheets formulas, Power BI dataset + 17 DAX measures, 11 SQL queries, computed findings — see `analytics/` |
-| Tests | Phantom tests run with no LLM and no network; full backend suite 172 passed |
+| Tests | Phantom tests run with no LLM and no network; full backend suite 189 passed, plus 20 front-end tests |
 | Try it | a fresh clone loads the real dataset on first start (`backend/seed/`) — no API key needed to explore |
 
 ## 1. The problem — in the market's own words

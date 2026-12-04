@@ -108,7 +108,7 @@
 <div class="news" id="news" aria-hidden="true"></div>
 
 <section data-k="0"><div class="stick"><div class="hero">
-  <h1 id="hGW" data-c="announced_mw" data-f="gw">58 GW</h1>
+  <h1 id="hGW" data-c="announced_mw" data-f="gw">57 GW</h1>
   <p class="sub">of data centres were promised in India, Malaysia, Singapore and Indonesia.</p>
   <p class="cue">Scroll to check them<i></i></p>
 </div></div></section>
@@ -117,27 +117,27 @@
   <div class="n">The promise</div>
   <h2>Here is every one, built to scale.</h2>
   <p>Each glass cabinet is one project, and its height is the power it promised. On paper, the hall is full. Point at any cabinet to see which project it is.</p>
-  <div class="big"><span data-c="sized" data-f="n">282</span><small>projects that state a size, out of <span id="nAll">410</span> tracked</small></div>
+  <div class="big"><span data-c="sized" data-f="n">274</span><small>projects that state a size, out of <span id="nAll">398</span> tracked</small></div>
 </div></div></section>
 
 <section data-k="2"><div class="stick" style="padding-bottom:140px"><div class="card glass">
   <div class="n">The check</div>
   <h2>Then the lights go out, and the agents read the news.</h2>
   <p>An AI agent pulls every claim from its source. A rule-based verifier throws out what the article does not actually say. The steel grows to each project's chance of being built.</p>
-  <p style="font-size:14px">Sources: <span id="nArt">1,339</span> public news articles (Google News, Bing News and GDELT), newest from <span id="newest">2026</span>.</p>
-  <div class="big"><span data-c="quotes" data-f="n">1,195</span><small>quotes about a project's stage survived the check. Each one backs a rung of the ladder, like the ones streaming below.</small></div>
+  <p style="font-size:14px">Sources: <span id="nArt">1,339</span> relevant public news articles, out of <span id="nRead">2,678</span> read (Google News, Bing News and GDELT), newest from <span id="newest">2026</span>.</p>
+  <div class="big"><span data-c="quotes" data-f="n">1,112</span><small>quotes about a project's stage survived the check. Each one backs a rung of the ladder, like the ones streaming below.</small></div>
 </div></div></section>
 
 <section data-k="3"><div class="stick"><div class="card glass">
   <div class="n">The gap</div>
-  <h2><span class="out" data-c="air" data-f="gw">34 GW</span> rests on announcements alone.</h2>
-  <p>Weigh every promise by its chance of being built and <b data-c="real_mw" data-f="gw">24 GW</b> is left standing. The glass that breaks is the rest.</p>
+  <h2><span class="out" data-c="air" data-f="gw">36 GW</span> rests on announcements alone.</h2>
+  <p>Weigh every promise by its chance of being built and <b data-c="real_mw" data-f="gw">21 GW</b> is left standing. The glass that breaks is the rest.</p>
 </div></div></section>
 
 <section data-k="4"><div class="stick"><div class="card glass">
   <div class="n">The phantoms</div>
-  <h2><span class="peach" data-c="pads" data-f="n">157</span> of the <span data-c="sized" data-f="n">282</span> projects with a size never got past the announcement.</h2>
-  <p>No site, no permit, no power deal, no construction found in the news. Across all <span class="nAll2">410</span> projects tracked, <b id="nAnnAll">249</b> are stuck there.</p>
+  <h2><span class="peach" data-c="pads" data-f="n">161</span> of the <span data-c="sized" data-f="n">274</span> projects with a size never got past the announcement.</h2>
+  <p>No site, no permit, no power deal, no construction found in the news. Across all <span class="nAll2">398</span> projects tracked, <b id="nAnnAll">256</b> are stuck there.</p>
 </div></div></section>
 
 <section data-k="5"><div class="stick"><div class="card glass" id="heroCard">
@@ -204,6 +204,7 @@ $('nAnnAll').textContent = D.stages.ANNOUNCED;
 $('hpName').textContent = hero.p.name;
 $('hpMeta').textContent = `${hero.p.dev}, ${hero.p.place}, ${hero.p.country}. ${hero.p.mw.toLocaleString('en')} MW promised. The news proves only the announcement, so it has a ${Math.round(hero.p.score * 100)}% chance of being built.`;
 $('nArt').textContent = (D.articles || 0).toLocaleString('en');
+if (D.read) $('nRead').textContent = D.read.toLocaleString('en');
 $('newest').textContent = D.newest ? new Date(D.newest + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
 if (D.projects[0] && D.projects[0].id) $('dossierDoor').href = new URL('phantom/' + D.projects[0].id, location.href).href;   // module scripts run after the link script below
 $('ladder').innerHTML = ['Announced', 'Site', 'Approved', 'Power', 'Building', 'Live'].map((s, i) => `<div class="${i <= RANK[hero.p.stage] ? 'y' : ''}">${s}<b>${i <= RANK[hero.p.stage] ? 'found' : 'no evidence'}</b></div>`).join('');
