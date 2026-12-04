@@ -226,6 +226,16 @@ Without these lines the app uses the first cloud key it finds (Groq, Gemini, the
 | ⚡ API | http://localhost:8000 |
 | 📚 API docs | http://localhost:8000/docs |
 
+### Deploy (one container: Railway, Render or any Docker host)
+
+The `Dockerfile` at the repo root builds the pages and serves them from the backend at one address, so the httpOnly sign-in cookie works. `railway.json` sets Railway's build and health check.
+
+1. Create a project from this GitHub repo (Railway: New Project → Deploy from GitHub repo).
+2. Set two variables: `JWT_SECRET_KEY` (any long random string) and `GROQ_API_KEY` (free at [console.groq.com](https://console.groq.com)). The container refuses to start without them and says which one is missing.
+3. Generate a public domain. The data loads from the seed on every start (SQLite inside the container); set `DATABASE_URL` to a hosted Postgres if accounts must survive a restart.
+
+Hunts and the Investigator use free news sources and Groq; Firecrawl is off. Measured locally under a 1 GB limit: about 110 MB of RAM in use after browsing every page.
+
 ---
 
 ## 🛠 Tech stack

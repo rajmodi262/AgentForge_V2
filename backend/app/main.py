@@ -13,8 +13,11 @@ to avoid conflicts with BackgroundTask lifecycle.
 
 import asyncio
 import logging
+import os
+from pathlib import Path
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from sqlalchemy import text
@@ -121,8 +124,15 @@ async def security_headers(request, call_next):
 app.include_router(api_router, prefix="/api/v1")
 
 
-@app.get("/")
+# One-container deploy (Dockerfile at the repo root): the built frontend is served from the same address as
+# the API, so the httpOnly sign-in cookie stays first-party. Unset in development, where Vite serves the pages.
+DIST = Path(os.environ["FRONTEND_DIST"]).resolve() if os.environ.get("FRONTEND_DIST") else None
+
+
+@app.get("/", include_in_schema=False)
 async def root():
+    if DIST and (DIST / "index.html").is_file():
+        return FileResponse(DIST / "index.html")
     return {
         "service": "Phantom Hunter",
         "version": "1.0.0",
@@ -161,3 +171,16 @@ async def health():
         "docs": "/docs",
     }
 
+
+if DIST and DIST.is_dir():
+    # Registered last, so every API, docs and health route wins. Unknown paths get the app, which shows its own 404.
+    @app.get("/{path:path}", include_in_schema=False)
+    async def frontend(path: str):
+        if path.startswith(("api/", "ws/")):
+            raise HTTPException(status_code=404, detail="Not found")
+        f = (DIST / path).resolve()
+        if f.is_file() and DIST in f.parents:   # never serve a file outside the build folder
+            return FileResponse(f)
+        if Path(path).suffix:
+            raise HTTPException(status_code=404, detail="Not found")
+        return FileResponse(DIST / "index.html")

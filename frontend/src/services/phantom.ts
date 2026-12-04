@@ -96,7 +96,10 @@ export const phantom = {
   exportCsvUrl: (table: string) => (DEMO ? `${DEMO_BASE}${table}.csv` : `${API_BASE}/phantom/export/${table}.csv`),
 };
 
-export const WS_BASE = API_BASE.replace('http://', 'ws://').replace('https://', 'wss://').replace('/api/v1', '');
+// API_BASE is relative ('/api/v1') when the backend serves the pages: the socket then goes to this same host
+export const WS_BASE = API_BASE.startsWith('/')
+  ? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`
+  : API_BASE.replace('http://', 'ws://').replace('https://', 'wss://').replace('/api/v1', '');
 
 // Evidence ladder on one scale, light to deep blue; setbacks in the peach family. All are text-safe on white.
 export const STAGE_COLORS: Record<string, string> = {
