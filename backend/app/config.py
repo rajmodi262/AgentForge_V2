@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"  # llama-3.3-70b-versatile was retired by Groq
 
+    # OpenRouter (one key, many models; ":free" models cost nothing but are rate-limited)
+    openrouter_api_key: str = ""
+    openrouter_model: str = "google/gemma-4-31b-it:free"  # must support tools + response_format
+
     # Local model via Ollama (free, offline, no rate limits). Used when AI_PROVIDER=ollama,
     # or in "auto" mode when no cloud key is set and the Ollama server is running.
     ollama_base_url: str = "http://localhost:11434"
@@ -115,13 +119,13 @@ class Settings(BaseSettings):
 
         # API key checks — no key means agents will run in clearly-labelled DEMO (mock) mode.
         has_key = bool(
-            self.anthropic_api_key or self.gemini_api_key or self.groq_api_key
+            self.anthropic_api_key or self.gemini_api_key or self.groq_api_key or self.openrouter_api_key
             or self.ai_provider.lower() == "ollama"
         )
         if not self.mock_mode and not has_key:
             if is_production:
                 errors.append(
-                    "No AI API key is set in production! Set GROQ_API_KEY, ANTHROPIC_API_KEY or GEMINI_API_KEY."
+                    "No AI API key is set in production! Set OPENROUTER_API_KEY, GROQ_API_KEY, ANTHROPIC_API_KEY or GEMINI_API_KEY."
                 )
             else:
                 warnings.append(

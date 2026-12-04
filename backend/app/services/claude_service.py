@@ -129,6 +129,8 @@ class ClaudeService:
         pref = settings.ai_provider.lower()
         if pref == "groq" and settings.groq_api_key:
             return "groq"
+        if pref == "openrouter" and settings.openrouter_api_key:
+            return "openrouter"
         if pref == "claude" and settings.anthropic_api_key:
             return "claude"
         if pref == "gemini" and settings.gemini_api_key:
@@ -139,6 +141,8 @@ class ClaudeService:
             # Prefer Groq (fast + generous free tier), then Gemini, then Claude, then a local model
             if settings.groq_api_key:
                 return "groq"
+            if settings.openrouter_api_key:
+                return "openrouter"
             if settings.gemini_api_key:
                 return "gemini"
             if settings.anthropic_api_key:
@@ -176,6 +180,7 @@ class ClaudeService:
     def _provider_key(provider: str) -> str:
         return {
             "groq": settings.groq_api_key,
+            "openrouter": settings.openrouter_api_key,
             "gemini": settings.gemini_api_key,
             "claude": settings.anthropic_api_key,
             # a local model needs no key — it is "available" when the server answers
@@ -185,9 +190,9 @@ class ClaudeService:
     def _provider_chain(self) -> list:
         """Ordered providers to try: primary first, then any other with a key."""
         chain = []
-        if self.provider in ("groq", "gemini", "claude", "ollama"):
+        if self.provider in ("groq", "openrouter", "gemini", "claude", "ollama"):
             chain.append(self.provider)
-        for p in ("groq", "gemini", "claude", "ollama"):
+        for p in ("groq", "openrouter", "gemini", "claude", "ollama"):
             if p not in chain and self._provider_key(p):
                 chain.append(p)
         return chain
@@ -202,6 +207,9 @@ class ClaudeService:
             if provider == "groq" and settings.groq_api_key:
                 from groq import Groq
                 client = Groq(api_key=settings.groq_api_key)
+            elif provider == "openrouter" and settings.openrouter_api_key:
+                from app.services.openrouter import OpenRouterClient
+                client = OpenRouterClient(settings.openrouter_api_key, settings.openrouter_model)
             elif provider == "gemini" and settings.gemini_api_key:
                 from google import genai
                 client = genai.Client(api_key=settings.gemini_api_key)
@@ -242,7 +250,7 @@ class ClaudeService:
             if client is None:
                 continue
             try:
-                if provider == "groq":
+                if provider in ("groq", "openrouter"):   # same chat-completions API
                     result = await self._groq_generate(client, system_prompt, user_message, max_tokens)
                 elif provider == "ollama":
                     result = await self._ollama_generate(system_prompt, user_message, max_tokens)
@@ -291,12 +299,14 @@ class ClaudeService:
                     return await self._claude_generate_structured(
                         client, system_prompt, user_message, output_model, agent_name, max_tokens
                     )
-            elif self.provider == "groq":
-                client = self._get_client("groq")
+            elif self.provider in ("groq", "openrouter"):
+                client = self._get_client(self.provider)
                 if client is not None:
-                    return await self._groq_generate_structured(
+                    res = await self._groq_generate_structured(
                         client, system_prompt, user_message, output_model, agent_name, max_tokens
                     )
+                    res["provider"] = self.provider
+                    return res
             elif self.provider == "ollama" and _ollama_reachable():
                 # Ollama constrains decoding to the JSON schema itself (structured outputs).
                 # The strict variant forbids blank fields, which small models otherwise
