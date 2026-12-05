@@ -37,7 +37,7 @@ export default function InvestigatorCard({ projectId, weakest, onDone }: { proje
           <Icon name="play" size={14} />{status === 'running' ? 'Investigating…' : steps.length ? 'Investigate again' : 'Investigate'}
         </button>
       </div>
-      {status === 'idle' && !steps.length && <div style={{ fontSize: 13.5, color: colors.textMuted, lineHeight: 1.55 }}>It will try to settle: <i>{weakest || 'the weakest assumption'}</i>. It searches free news sources and reads them with the same checks as the hunt, using a free AI model that runs on this computer (no paid service). It takes a few minutes; you can leave the page and come back.</div>}
+      {status === 'idle' && !steps.length && <div style={{ fontSize: 13.5, color: colors.textMuted, lineHeight: 1.55 }}>It will try to settle: <i>{weakest || 'the weakest assumption'}</i>. It searches free news sources and reads them with the same checks as the hunt, using a free AI model (online on the live site, or on your own computer when run locally). It takes a few minutes; you can leave the page and come back.</div>}
       {err && <div style={{ color: colors.error, fontSize: 13 }}>{err}</div>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
         {steps.map((s, i) => {
